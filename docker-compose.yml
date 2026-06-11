@@ -1,0 +1,119 @@
+version: '3.8'
+
+services:
+  # MySQL Database Service
+  db:
+    image: mysql:8.0
+    container_name: sampahkita_db
+    restart: unless-stopped
+
+    environment:
+      MYSQL_DATABASE: sampahkita
+      MYSQL_ROOT_PASSWORD: root_security_password_2026
+      MYSQL_USER: sampahkita_user
+      MYSQL_PASSWORD: db_secure_password_9876
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database-exports/sampahkita_db-2025-05-14T15-58-50-679Z.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - backend_net
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
+  # Express Web App Service
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sampahkita_web
+    restart: unless-stopped
+
+    environment:
+      - NODE_ENV=production
+      - PORT=5000
+      - DB_HOST=db
+      - DB_USER=sampahkita_user
+      - DB_PASSWORD=db_secure_password_9876
+      - DB_NAME=sampahkita
+      - JWT_SECRET=Uas1KeamananJaringanSecuritySecretKey2026!
+      - JWT_REFRESH_SECRET=Uas1KeamananJaringanRefreshSecretKey2026!
+      - ENCRYPTION_KEY=SampahKita2026EncryptionKey32char!
+      - ENCRYPTION_IV=SampahKitaIV16char
+      - MAX_LOGIN_ATTEMPTS=5
+      - LOCK_DURATION_MINUTES=15
+      # CSRF
+      - CSRF_SECRET=SampahKita_CSRF_Docker_Secret_2026!
+      # Email — isi dengan credential nyata sebelum deploy
+      - EMAIL_SERVICE=gmail
+      - EMAIL_USER=your_email@gmail.com
+      - EMAIL_PASSWORD=your_gmail_app_password
+      - RESET_TOKEN_EXPIRES_MINUTES=15
+      - APP_URL=https://localhost
+      # Redis (uncomment jika Redis service aktif)
+      - REDIS_URL=redis://:redis_secure_password_2026@redis:6379
+    volumes:
+      - app_logs:/usr/src/app/logs
+      - app_uploads:/usr/src/app/uploads
+    depends_on:
+      - db
+    networks:
+      - backend_net
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+
+  # Nginx Reverse Proxy Service
+  nginx:
+    image: nginx:alpine
+    container_name: sampahkita_nginx
+    restart: unless-stopped
+
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+      - app_uploads:/usr/src/app/uploads:ro # Serve static uploads directly through nginx
+    depends_on:
+      - web
+    networks:
+      - backend_net
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 128M
+
+  # Redis — Persistent state untuk token blacklist & IDS (production)
+  redis:
+    image: redis:7-alpine
+    container_name: sampahkita_redis
+    restart: unless-stopped
+
+    command: redis-server --requirepass redis_secure_password_2026 --appendonly yes
+    volumes:
+      - redis_data:/data
+    networks:
+      - backend_net
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 64M
+
+volumes:
+  mysql_data:
+  app_logs:
+  app_uploads:
+  redis_data:
+
+networks:
+  backend_net:
+    driver: bridge
+    internal: false

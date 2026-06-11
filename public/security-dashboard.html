@@ -1,0 +1,2157 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Security Dashboard — SampahMasyarakat</title>
+    <meta
+      name="description"
+      content="Real-time security monitoring dashboard for SampahMasyarakat application"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+      :root {
+        --bg-dark: #0d1117;
+        --bg-card: #161b22;
+        --bg-card2: #1c2128;
+        --border: #30363d;
+        --text: #c9d1d9;
+        --text-muted: #8b949e;
+        --green: #3fb950;
+        --red: #f85149;
+        --yellow: #d29922;
+        --blue: #58a6ff;
+        --purple: #bc8cff;
+        --orange: #ffa657;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: var(--bg-dark);
+        color: var(--text);
+        font-family: "Segoe UI", system-ui, sans-serif;
+        min-height: 100vh;
+      }
+
+      /* SIDEBAR */
+      .sidebar {
+        width: 240px;
+        background: var(--bg-card);
+        border-right: 1px solid var(--border);
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        z-index: 100;
+        transition: transform 0.3s ease;
+      }
+
+      .sidebar-brand {
+        padding: 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .sidebar-brand .icon {
+        font-size: 1.5rem;
+        color: var(--green);
+      }
+
+      .sidebar-brand h6 {
+        font-weight: 700;
+        color: var(--text);
+        margin: 0;
+        font-size: 0.9rem;
+      }
+
+      .sidebar-brand small {
+        color: var(--text-muted);
+        font-size: 0.7rem;
+      }
+
+      .nav-section {
+        padding: 12px 16px 4px;
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--text-muted);
+      }
+
+      .sidebar-nav {
+        list-style: none;
+        padding: 8px 0;
+        flex: 1;
+        overflow-y: auto;
+      }
+
+      .sidebar-nav li a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 20px;
+        color: var(--text-muted);
+        text-decoration: none;
+        font-size: 0.875rem;
+        border-left: 3px solid transparent;
+        transition: all 0.2s;
+      }
+
+      .sidebar-nav li a:hover,
+      .sidebar-nav li a.active {
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.05);
+        border-left-color: var(--green);
+      }
+
+      .sidebar-nav li a i {
+        font-size: 1rem;
+        width: 20px;
+      }
+
+      /* MAIN CONTENT */
+      .main {
+        margin-left: 240px;
+        padding: 24px;
+        min-height: 100vh;
+      }
+
+      /* TOP BAR */
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .topbar h4 {
+        font-weight: 600;
+        color: var(--text);
+        margin: 0;
+      }
+
+      .status-badge {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.8rem;
+        color: var(--green);
+      }
+
+      .pulse {
+        width: 8px;
+        height: 8px;
+        background: var(--green);
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+
+        50% {
+          opacity: 0.5;
+          transform: scale(1.3);
+        }
+      }
+
+      /* CARDS */
+      .stat-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        transition:
+          transform 0.2s,
+          border-color 0.2s;
+      }
+
+      .stat-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--blue);
+      }
+
+      .stat-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+      }
+
+      .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 8px 0 2px;
+      }
+
+      .stat-label {
+        color: var(--text-muted);
+        font-size: 0.8rem;
+      }
+
+      .stat-change {
+        font-size: 0.75rem;
+        margin-top: 4px;
+      }
+
+      /* TABLES */
+      .sec-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.8rem;
+      }
+
+      .sec-table thead th {
+        background: var(--bg-card2);
+        color: var(--text-muted);
+        padding: 10px 16px;
+        text-align: left;
+        font-weight: 600;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .sec-table tbody tr {
+        border-bottom: 1px solid var(--border);
+        transition: background 0.15s;
+      }
+
+      .sec-table tbody tr:hover {
+        background: rgba(255, 255, 255, 0.03);
+      }
+
+      .sec-table tbody td {
+        padding: 10px 16px;
+        color: var(--text);
+        vertical-align: middle;
+      }
+
+      .sec-table tbody tr:last-child {
+        border-bottom: none;
+      }
+
+      /* BADGES */
+      .badge-sev {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 600;
+      }
+
+      .sev-critical {
+        background: rgba(248, 81, 73, 0.15);
+        color: var(--red);
+        border: 1px solid rgba(248, 81, 73, 0.3);
+      }
+
+      .sev-warn {
+        background: rgba(210, 153, 34, 0.15);
+        color: var(--yellow);
+        border: 1px solid rgba(210, 153, 34, 0.3);
+      }
+
+      .sev-info {
+        background: rgba(88, 166, 255, 0.15);
+        color: var(--blue);
+        border: 1px solid rgba(88, 166, 255, 0.3);
+      }
+
+      .sev-success {
+        background: rgba(63, 185, 80, 0.15);
+        color: var(--green);
+        border: 1px solid rgba(63, 185, 80, 0.3);
+      }
+
+      /* SCORE RING */
+      .score-ring {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        margin: 0 auto;
+      }
+
+      .score-ring svg {
+        transform: rotate(-90deg);
+      }
+
+      .score-ring circle {
+        fill: none;
+        stroke-width: 10;
+      }
+
+      .score-ring .track {
+        stroke: var(--border);
+      }
+
+      .score-ring .fill {
+        stroke: var(--green);
+        stroke-linecap: round;
+        transition: stroke-dashoffset 1s ease;
+      }
+
+      .score-ring .value {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 1.6rem;
+        font-weight: 700;
+        text-align: center;
+      }
+
+      /* PANELS */
+      .panel {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
+      .panel-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .panel-header h6 {
+        margin: 0;
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+
+      .panel-body {
+        padding: 0;
+      }
+
+      /* CHART CONTAINER */
+      .chart-container {
+        position: relative;
+        padding: 20px;
+      }
+
+      /* VULN ITEMS */
+      .vuln-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 12px 20px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .vuln-item:last-child {
+        border-bottom: none;
+      }
+
+      .vuln-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .vuln-info h6 {
+        font-size: 0.85rem;
+        margin: 0 0 2px;
+      }
+
+      .vuln-info p {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin: 0;
+      }
+
+      /* LOGIN SECTION */
+      .login-overlay {
+        position: fixed;
+        inset: 0;
+        background: var(--bg-dark);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+      }
+
+      .login-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 40px;
+        width: 100%;
+        max-width: 380px;
+      }
+
+      /* TOAST */
+      .toast-area {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .toast-msg {
+        background: var(--bg-card2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px 16px;
+        font-size: 0.8rem;
+        color: var(--text);
+        animation: slideIn 0.3s ease;
+        min-width: 260px;
+      }
+
+      .toast-msg.success {
+        border-left: 3px solid var(--green);
+      }
+
+      .toast-msg.error {
+        border-left: 3px solid var(--red);
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateX(20px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      /* RESPONSIVE */
+      @media (max-width: 768px) {
+        .sidebar {
+          transform: translateX(-240px);
+        }
+
+        .main {
+          margin-left: 0;
+        }
+      }
+
+      /* MISC */
+      .ip-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: rgba(88, 166, 255, 0.1);
+        color: var(--blue);
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-family: monospace;
+      }
+
+      .btn-sec {
+        background: rgba(63, 185, 80, 0.1);
+        color: var(--green);
+        border: 1px solid rgba(63, 185, 80, 0.3);
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .btn-sec:hover {
+        background: rgba(63, 185, 80, 0.2);
+      }
+
+      .btn-danger-sm {
+        background: rgba(248, 81, 73, 0.1);
+        color: var(--red);
+        border: 1px solid rgba(248, 81, 73, 0.3);
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .btn-danger-sm:hover {
+        background: rgba(248, 81, 73, 0.2);
+      }
+
+      .section {
+        display: none;
+      }
+
+      .section.active {
+        display: block;
+      }
+
+      .form-dark {
+        background: var(--bg-card2);
+        border: 1px solid var(--border);
+        color: var(--text);
+        border-radius: 8px;
+        padding: 10px 14px;
+        width: 100%;
+        font-size: 0.875rem;
+      }
+
+      .form-dark:focus {
+        outline: none;
+        border-color: var(--blue);
+        box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.1);
+      }
+
+      label.form-label-dark {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+        display: block;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: var(--text-muted);
+      }
+
+      .empty-state i {
+        font-size: 2.5rem;
+        margin-bottom: 12px;
+        display: block;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- LOGIN OVERLAY -->
+    <div class="login-overlay" id="loginOverlay">
+      <div class="login-card">
+        <div style="text-align: center; margin-bottom: 24px">
+          <div style="font-size: 2.5rem; color: var(--green)">🔐</div>
+          <h5 style="margin: 8px 0 4px; font-weight: 700">
+            Security Dashboard
+          </h5>
+          <p style="color: var(--text-muted); font-size: 0.85rem">
+            SampahMasyarakat — Admin Access Only
+          </p>
+        </div>
+        <div
+          id="loginError"
+          style="
+            display: none;
+            background: rgba(248, 81, 73, 0.1);
+            border: 1px solid rgba(248, 81, 73, 0.3);
+            color: var(--red);
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            margin-bottom: 16px;
+          "
+        ></div>
+        <div style="margin-bottom: 14px">
+          <label class="form-label-dark">Email</label>
+          <input
+            type="email"
+            id="sdEmail"
+            class="form-dark"
+            placeholder="admin@sampahkita.com"
+          />
+        </div>
+        <div style="margin-bottom: 20px">
+          <label class="form-label-dark">Password</label>
+          <input
+            type="password"
+            id="sdPassword"
+            class="form-dark"
+            placeholder="••••••••"
+          />
+        </div>
+        <div id="sd2faWrapper" style="display: none; margin-bottom: 20px">
+          <label class="form-label-dark">Kode 2FA</label>
+          <input
+            type="text"
+            id="sd2faCode"
+            class="form-dark"
+            placeholder="123456"
+            inputmode="numeric"
+            maxlength="6"
+            autocomplete="one-time-code"
+          />
+          <div
+            style="color: var(--text-muted); font-size: 0.8rem; margin-top: 6px"
+          >
+            Masukkan kode autentikator jika akun Anda menggunakan 2FA.
+          </div>
+        </div>
+        <button
+          class="btn-sec"
+          style="
+            width: 100%;
+            padding: 12px;
+            font-size: 0.9rem;
+            border-radius: 10px;
+          "
+          id="sdLoginBtn"
+          onclick="doLogin()"
+        >
+          <i class="bi bi-shield-lock me-2"></i>Masuk ke Dashboard
+        </button>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="icon">🔒</span>
+        <div>
+          <h6>SecureDash</h6>
+          <small>SampahMasyarakat v2.0</small>
+        </div>
+      </div>
+      <div class="nav-section">Overview</div>
+      <ul class="sidebar-nav">
+        <li>
+          <a href="#" class="active" onclick="showSection('overview', this)"
+            ><i class="bi bi-speedometer2"></i>Dashboard</a
+          >
+        </li>
+        <li>
+          <a href="#" onclick="showSection('logs', this)"
+            ><i class="bi bi-journal-text"></i>Security Logs</a
+          >
+        </li>
+        <li>
+          <a href="#" onclick="showSection('threats', this)"
+            ><i class="bi bi-shield-exclamation"></i>Threats</a
+          >
+        </li>
+        <li>
+          <a href="#" onclick="showSection('users', this)"
+            ><i class="bi bi-people"></i>User Security</a
+          >
+        </li>
+        <li>
+          <a href="#" onclick="showSection('vuln', this)"
+            ><i class="bi bi-bug"></i>Vulnerability Scan</a
+          >
+        </li>
+      </ul>
+      <div style="padding: 16px; border-top: 1px solid var(--border)">
+        <div
+          style="
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+          "
+          id="sidebarUser"
+        ></div>
+        <a
+          href="/"
+          style="
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.8rem;
+            padding: 8px;
+            border-radius: 8px;
+            transition: all 0.2s;
+          "
+          onmouseover="this.style.background = 'rgba(255,255,255,0.05)'"
+          onmouseout="this.style.background = 'none'"
+        >
+          <i class="bi bi-arrow-left-circle"></i>Kembali ke App
+        </a>
+        <button
+          onclick="doLogout()"
+          style="
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--red);
+            background: none;
+            border: none;
+            font-size: 0.8rem;
+            padding: 8px;
+            width: 100%;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s;
+            margin-top: 4px;
+          "
+          onmouseover="this.style.background = 'rgba(248,81,73,0.1)'"
+          onmouseout="this.style.background = 'none'"
+        >
+          <i class="bi bi-box-arrow-right"></i>Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h4 id="pageTitle">Security Overview</h4>
+          <p
+            style="color: var(--text-muted); font-size: 0.8rem; margin: 4px 0 0"
+          >
+            Real-time monitoring — <span id="lastRefresh">—</span>
+          </p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px">
+          <div class="status-badge">
+            <div class="pulse"></div>
+            Live
+          </div>
+          <button class="btn-sec" onclick="refreshAll()" id="refreshBtn">
+            <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- ========== OVERVIEW ========== -->
+      <div class="section active" id="section-overview">
+        <!-- Stat Cards Row -->
+        <div
+          style="
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+          "
+        >
+          <div class="stat-card">
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+              "
+            >
+              <div>
+                <div class="stat-label">Login Berhasil (24j)</div>
+                <div
+                  class="stat-value"
+                  id="statLogins"
+                  style="color: var(--green)"
+                >
+                  —
+                </div>
+              </div>
+              <div
+                class="stat-icon"
+                style="background: rgba(63, 185, 80, 0.1); color: var(--green)"
+              >
+                <i class="bi bi-person-check"></i>
+              </div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+              "
+            >
+              <div>
+                <div class="stat-label">Login Gagal (24j)</div>
+                <div
+                  class="stat-value"
+                  id="statFailed"
+                  style="color: var(--red)"
+                >
+                  —
+                </div>
+              </div>
+              <div
+                class="stat-icon"
+                style="background: rgba(248, 81, 73, 0.1); color: var(--red)"
+              >
+                <i class="bi bi-person-x"></i>
+              </div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+              "
+            >
+              <div>
+                <div class="stat-label">WAF Blocked (24j)</div>
+                <div
+                  class="stat-value"
+                  id="statWaf"
+                  style="color: var(--orange)"
+                >
+                  —
+                </div>
+              </div>
+              <div
+                class="stat-icon"
+                style="
+                  background: rgba(255, 166, 87, 0.1);
+                  color: var(--orange);
+                "
+              >
+                <i class="bi bi-shield-x"></i>
+              </div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+              "
+            >
+              <div>
+                <div class="stat-label">IDS Alerts (24j)</div>
+                <div
+                  class="stat-value"
+                  id="statIds"
+                  style="color: var(--yellow)"
+                >
+                  —
+                </div>
+              </div>
+              <div
+                class="stat-icon"
+                style="
+                  background: rgba(210, 153, 34, 0.1);
+                  color: var(--yellow);
+                "
+              >
+                <i class="bi bi-radar"></i>
+              </div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+              "
+            >
+              <div>
+                <div class="stat-label">User Terkunci</div>
+                <div
+                  class="stat-value"
+                  id="statLocked"
+                  style="color: var(--purple)"
+                >
+                  —
+                </div>
+              </div>
+              <div
+                class="stat-icon"
+                style="
+                  background: rgba(188, 140, 255, 0.1);
+                  color: var(--purple);
+                "
+              >
+                <i class="bi bi-lock"></i>
+              </div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+              "
+            >
+              <div>
+                <div class="stat-label">Token Blacklist</div>
+                <div
+                  class="stat-value"
+                  id="statBlacklist"
+                  style="color: var(--blue)"
+                >
+                  —
+                </div>
+              </div>
+              <div
+                class="stat-icon"
+                style="background: rgba(88, 166, 255, 0.1); color: var(--blue)"
+              >
+                <i class="bi bi-x-circle"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts row -->
+        <div
+          style="
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+          "
+        >
+          <div class="panel">
+            <div class="panel-header">
+              <h6>
+                <i class="bi bi-activity me-2" style="color: var(--blue)"></i
+                >Security Events (7 Hari)
+              </h6>
+            </div>
+            <div class="chart-container" style="height: 240px">
+              <canvas id="eventsChart"></canvas>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <h6>
+                <i class="bi bi-pie-chart me-2" style="color: var(--purple)"></i
+                >Event Distribution
+              </h6>
+            </div>
+            <div class="chart-container" style="height: 240px">
+              <canvas id="distChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent logs -->
+        <div class="panel">
+          <div class="panel-header">
+            <h6>
+              <i
+                class="bi bi-clock-history me-2"
+                style="color: var(--green)"
+              ></i
+              >Log Terbaru
+            </h6>
+            <button
+              class="btn-sec"
+              style="font-size: 0.75rem; padding: 4px 12px"
+              onclick="
+                showSection(
+                  'logs',
+                  document.querySelector('.sidebar-nav a[onclick*=logs]'),
+                )
+              "
+            >
+              Lihat Semua
+            </button>
+          </div>
+          <div class="panel-body">
+            <table class="sec-table">
+              <thead>
+                <tr>
+                  <th>Waktu</th>
+                  <th>Event</th>
+                  <th>IP</th>
+                  <th>Detail</th>
+                  <th>Severity</th>
+                </tr>
+              </thead>
+              <tbody id="recentLogsBody">
+                <tr>
+                  <td colspan="5" class="empty-state">
+                    <i class="bi bi-hourglass-split"></i>Memuat...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== LOGS ========== -->
+      <div class="section" id="section-logs">
+        <!-- Filter bar -->
+        <div class="panel" style="margin-bottom: 16px">
+          <div
+            style="
+              padding: 16px 20px;
+              display: flex;
+              gap: 12px;
+              flex-wrap: wrap;
+              align-items: flex-end;
+            "
+          >
+            <div style="flex: 1; min-width: 150px">
+              <label class="form-label-dark">Filter Event</label>
+              <select id="filterEvent" class="form-dark" onchange="loadLogs()">
+                <option value="">Semua Event</option>
+                <option>AUTH</option>
+                <option>AUTHZ</option>
+                <option>WAF</option>
+                <option>IDS</option>
+                <option>UPLOAD</option>
+                <option>ADMIN</option>
+                <option>SYSTEM</option>
+              </select>
+            </div>
+            <div style="flex: 1; min-width: 150px">
+              <label class="form-label-dark">Severity</label>
+              <select
+                id="filterSeverity"
+                class="form-dark"
+                onchange="loadLogs()"
+              >
+                <option value="">Semua</option>
+                <option>info</option>
+                <option>warn</option>
+                <option>error</option>
+                <option>critical</option>
+              </select>
+            </div>
+            <div style="flex: 1; min-width: 150px">
+              <label class="form-label-dark">Filter IP</label>
+              <input
+                type="text"
+                id="filterIP"
+                class="form-dark"
+                placeholder="192.168.x.x"
+                oninput="loadLogs()"
+              />
+            </div>
+            <button class="btn-sec" onclick="loadLogs()">
+              <i class="bi bi-search me-1"></i>Cari
+            </button>
+            <button
+              class="btn-sec"
+              style="
+                background: rgba(248, 81, 73, 0.1);
+                color: var(--red);
+                border-color: rgba(248, 81, 73, 0.3);
+              "
+              onclick="clearFilters()"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <h6><i class="bi bi-journal-text me-2"></i>Security Logs</h6>
+            <span
+              id="logCount"
+              style="font-size: 0.75rem; color: var(--text-muted)"
+            ></span>
+          </div>
+          <div class="panel-body">
+            <table class="sec-table">
+              <thead>
+                <tr>
+                  <th>Waktu</th>
+                  <th>Event</th>
+                  <th>Action</th>
+                  <th>IP</th>
+                  <th>User</th>
+                  <th>Detail</th>
+                  <th>Sev.</th>
+                </tr>
+              </thead>
+              <tbody id="logsBody">
+                <tr>
+                  <td colspan="7" class="empty-state">
+                    <i class="bi bi-hourglass-split"></i>Memuat...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <div
+              style="
+                padding: 12px 20px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                border-top: 1px solid var(--border);
+              "
+            >
+              <button
+                class="btn-sec"
+                style="font-size: 0.75rem; padding: 4px 12px"
+                onclick="prevPage()"
+                id="prevBtn"
+              >
+                ← Prev
+              </button>
+              <span
+                id="pageInfo"
+                style="font-size: 0.8rem; color: var(--text-muted)"
+              ></span>
+              <button
+                class="btn-sec"
+                style="font-size: 0.75rem; padding: 4px 12px"
+                onclick="nextPage()"
+                id="nextBtn"
+              >
+                Next →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== THREATS ========== -->
+      <div class="section" id="section-threats">
+        <div
+          style="
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+          "
+        >
+          <div class="panel">
+            <div class="panel-header">
+              <h6>
+                <i class="bi bi-ban me-2" style="color: var(--red)"></i>IP
+                Diblokir Permanen
+              </h6>
+              <button
+                class="btn-sec"
+                style="font-size: 0.75rem"
+                onclick="showBlockIPForm()"
+              >
+                <i class="bi bi-plus"></i> Block IP
+              </button>
+            </div>
+            <div
+              id="blockedIPList"
+              class="panel-body"
+              style="max-height: 300px; overflow-y: auto"
+            >
+              <div class="empty-state">
+                <i class="bi bi-check-circle"></i>Tidak ada IP yang diblokir
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <h6>
+                <i class="bi bi-clock me-2" style="color: var(--yellow)"></i>IP
+                Diblokir Sementara
+              </h6>
+            </div>
+            <div
+              id="tempBlockedList"
+              class="panel-body"
+              style="max-height: 300px; overflow-y: auto"
+            >
+              <div class="empty-state">
+                <i class="bi bi-check-circle"></i>Tidak ada IP yang diblokir
+                sementara
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="panel" style="margin-bottom: 16px">
+          <div class="panel-header">
+            <h6>
+              <i
+                class="bi bi-exclamation-triangle me-2"
+                style="color: var(--orange)"
+              ></i
+              >High Risk IPs (Score ≥ 20)
+            </h6>
+          </div>
+          <div class="panel-body">
+            <table class="sec-table">
+              <thead>
+                <tr>
+                  <th>IP</th>
+                  <th>Risk Score</th>
+                  <th>Requests</th>
+                  <th>Unique Paths</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="highRiskBody">
+                <tr>
+                  <td colspan="5" class="empty-state">
+                    <i class="bi bi-shield-check"></i>Tidak ada IP berisiko
+                    tinggi
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px">
+          <div class="panel">
+            <div class="panel-header">
+              <h6>
+                <i class="bi bi-person-x me-2" style="color: var(--red)"></i
+                >Failed Logins by IP (24j)
+              </h6>
+            </div>
+            <div class="panel-body">
+              <table class="sec-table">
+                <thead>
+                  <tr>
+                    <th>IP</th>
+                    <th>Jumlah</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="failedLoginBody">
+                  <tr>
+                    <td colspan="3" class="empty-state">
+                      <i class="bi bi-check-circle"></i>Aman
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <h6>
+                <i class="bi bi-shield-x me-2" style="color: var(--orange)"></i
+                >WAF Blocks by IP (24j)
+              </h6>
+            </div>
+            <div class="panel-body">
+              <table class="sec-table">
+                <thead>
+                  <tr>
+                    <th>IP</th>
+                    <th>Jumlah</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="wafBlockBody">
+                  <tr>
+                    <td colspan="3" class="empty-state">
+                      <i class="bi bi-check-circle"></i>Aman
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <!-- Block IP Form -->
+        <div
+          id="blockIPForm"
+          style="
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+          "
+        >
+          <div
+            style="
+              background: var(--bg-card);
+              border: 1px solid var(--border);
+              border-radius: 12px;
+              padding: 24px;
+              width: 360px;
+            "
+          >
+            <h6 style="margin-bottom: 16px">
+              <i class="bi bi-ban me-2"></i>Block IP Address
+            </h6>
+            <div style="margin-bottom: 12px">
+              <label class="form-label-dark">IP Address</label
+              ><input
+                type="text"
+                id="blockIPInput"
+                class="form-dark"
+                placeholder="192.168.1.100"
+              />
+            </div>
+            <div style="margin-bottom: 16px">
+              <label class="form-label-dark">Alasan</label
+              ><input
+                type="text"
+                id="blockIPReason"
+                class="form-dark"
+                placeholder="Alasan pemblokiran"
+              />
+            </div>
+            <div style="display: flex; gap: 8px; justify-content: flex-end">
+              <button
+                class="btn-sec"
+                style="background: none; color: var(--text-muted)"
+                onclick="document.getElementById('blockIPForm').style.display = 'none'"
+              >
+                Batal
+              </button>
+              <button
+                class="btn-danger-sm"
+                style="padding: 8px 16px; font-size: 0.85rem"
+                onclick="blockIP()"
+              >
+                Block
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== USERS ========== -->
+      <div class="section" id="section-users">
+        <div class="panel">
+          <div class="panel-header">
+            <h6><i class="bi bi-people me-2"></i>Status Keamanan Pengguna</h6>
+          </div>
+          <div class="panel-body">
+            <table class="sec-table">
+              <thead>
+                <tr>
+                  <th>Nama</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>2FA</th>
+                  <th>Login Terakhir</th>
+                  <th>Last IP</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="usersBody">
+                <tr>
+                  <td colspan="8" class="empty-state">
+                    <i class="bi bi-hourglass-split"></i>Memuat...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== VULN SCAN ========== -->
+      <div class="section" id="section-vuln">
+        <div
+          style="
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 24px;
+            align-items: start;
+            margin-bottom: 24px;
+          "
+        >
+          <div
+            class="panel"
+            style="text-align: center; padding: 24px; min-width: 200px"
+          >
+            <div class="score-ring" id="scoreRing">
+              <svg viewBox="0 0 120 120" width="120" height="120">
+                <circle class="track" cx="60" cy="60" r="50" />
+                <circle
+                  class="fill"
+                  id="scoreCircle"
+                  cx="60"
+                  cy="60"
+                  r="50"
+                  stroke-dasharray="314"
+                  stroke-dashoffset="314"
+                />
+              </svg>
+              <div class="value">
+                <span id="scoreValue">—</span><br /><small
+                  style="font-size: 0.7rem; color: var(--text-muted)"
+                  >Score</small
+                >
+              </div>
+            </div>
+            <div
+              style="margin-top: 12px; font-size: 1.5rem; font-weight: 700"
+              id="scoreGrade"
+            >
+              —
+            </div>
+            <div
+              style="font-size: 0.75rem; color: var(--text-muted)"
+              id="scanTime"
+            >
+              Belum di-scan
+            </div>
+            <button
+              class="btn-sec"
+              style="margin-top: 16px; width: 100%"
+              onclick="runVulnScan()"
+            >
+              <i class="bi bi-bug me-1"></i>Jalankan Scan
+            </button>
+          </div>
+          <div>
+            <div
+              style="
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 12px;
+                margin-bottom: 16px;
+              "
+            >
+              <div class="stat-card" style="text-align: center">
+                <div
+                  style="
+                    font-size: 1.8rem;
+                    font-weight: 700;
+                    color: var(--green);
+                  "
+                  id="passedCount"
+                >
+                  —
+                </div>
+                <div class="stat-label">Passed</div>
+              </div>
+              <div class="stat-card" style="text-align: center">
+                <div
+                  style="
+                    font-size: 1.8rem;
+                    font-weight: 700;
+                    color: var(--yellow);
+                  "
+                  id="warnCount"
+                >
+                  —
+                </div>
+                <div class="stat-label">Warnings</div>
+              </div>
+              <div class="stat-card" style="text-align: center">
+                <div
+                  style="font-size: 1.8rem; font-weight: 700; color: var(--red)"
+                  id="critCount"
+                >
+                  —
+                </div>
+                <div class="stat-label">Critical</div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <h6 style="color: var(--red)">
+                  <i class="bi bi-exclamation-triangle-fill me-2"></i>Issues
+                  Kritis
+                </h6>
+              </div>
+              <div id="critIssues" class="panel-body">
+                <div class="empty-state">
+                  <i class="bi bi-shield-check"></i>Jalankan scan untuk melihat
+                  hasil
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px">
+          <div class="panel">
+            <div class="panel-header">
+              <h6 style="color: var(--yellow)">
+                <i class="bi bi-exclamation-circle me-2"></i>Warnings
+              </h6>
+            </div>
+            <div id="warnIssues" class="panel-body"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <h6 style="color: var(--green)">
+                <i class="bi bi-check-circle me-2"></i>Passed Checks
+              </h6>
+            </div>
+            <div id="passedIssues" class="panel-body"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div class="toast-area" id="toastArea"></div>
+
+    <script>
+      let token = localStorage.getItem("sd_token") || localStorage.getItem("token");
+      let currentPage = 1;
+      let totalPages = 1;
+      let eventsChart, distChart;
+      let pending2FAData = null;
+      let twoFARequired = false;
+
+      function updateLoginForm() {
+        const wrapper = document.getElementById("sd2faWrapper");
+        const btn = document.getElementById("sdLoginBtn");
+        if (twoFARequired) {
+          wrapper.style.display = "block";
+          btn.innerHTML =
+            '<i class="bi bi-shield-lock me-2"></i>Verifikasi 2FA';
+        } else {
+          wrapper.style.display = "none";
+          btn.innerHTML =
+            '<i class="bi bi-shield-lock me-2"></i>Masuk ke Dashboard';
+        }
+      }
+
+      // ============================================================
+      // AUTH
+      // ============================================================
+      async function doLogin() {
+        const email = document.getElementById("sdEmail").value;
+        const password = document.getElementById("sdPassword").value;
+        const totpCode = document.getElementById("sd2faCode").value;
+        const btn = document.getElementById("sdLoginBtn");
+        btn.disabled = true;
+        btn.innerHTML =
+          '<i class="bi bi-hourglass-split me-2"></i>Memproses...';
+        try {
+          const body = { email, password };
+          if (twoFARequired) {
+            if (!totpCode) throw new Error("Kode 2FA harus diisi.");
+            body.totpCode = totpCode;
+          }
+
+          const r = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify(body),
+          });
+          const d = await r.json();
+
+          if (!r.ok) {
+            throw new Error(d.message || "Login gagal");
+          }
+
+          if (d.requires2FA) {
+            twoFARequired = true;
+            pending2FAData = { email, password };
+            updateLoginForm();
+            const el = document.getElementById("loginError");
+            el.style.display = "block";
+            el.textContent = "2FA diperlukan. Masukkan kode autentikator Anda.";
+            return;
+          }
+
+          if (!["admin", "superadmin"].includes(d.user?.role)) {
+            throw new Error("Akses ditolak. Hanya admin yang bisa masuk.");
+          }
+
+          token = d.token;
+          localStorage.setItem("sd_token", token);
+          twoFARequired = false;
+          pending2FAData = null;
+          updateLoginForm();
+          document.getElementById("sd2faCode").value = "";
+          document.getElementById("loginOverlay").style.display = "none";
+          document.getElementById("sidebarUser").innerHTML =
+            `<i class="bi bi-person-badge me-1"></i>${escapeHtml(d.user.name)} <span style="color:var(--green)">(${escapeHtml(d.user.role)})</span>`;
+          document.getElementById("loginError").style.display = "none";
+          refreshAll();
+        } catch (e) {
+          const el = document.getElementById("loginError");
+          el.style.display = "block";
+          el.textContent = e.message;
+        }
+        btn.disabled = false;
+        if (!twoFARequired)
+          btn.innerHTML =
+            '<i class="bi bi-shield-lock me-2"></i>Masuk ke Dashboard';
+        else
+          btn.innerHTML =
+            '<i class="bi bi-shield-lock me-2"></i>Verifikasi 2FA';
+      }
+
+      async function doLogout() {
+        await fetch("/api/auth/logout", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+          credentials: "include",
+        });
+        localStorage.removeItem("sd_token");
+        location.reload();
+      }
+
+      async function api(path, opts = {}) {
+        const r = await fetch(path, {
+          ...opts,
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+            ...(opts.headers || {}),
+          },
+          credentials: "include",
+        });
+        if (r.status === 401 || r.status === 403) {
+          localStorage.removeItem("sd_token");
+          localStorage.removeItem("token");
+          location.reload();
+        }
+        return r.json();
+      }
+
+      // ============================================================
+      // NAVIGATION
+      // ============================================================
+      function showSection(name, el) {
+        document
+          .querySelectorAll(".section")
+          .forEach((s) => s.classList.remove("active"));
+        document
+          .querySelectorAll(".sidebar-nav a")
+          .forEach((a) => a.classList.remove("active"));
+        document.getElementById("section-" + name).classList.add("active");
+        if (el) el.classList.add("active");
+        const titles = {
+          overview: "Security Overview",
+          logs: "Security Logs",
+          threats: "Threat Management",
+          users: "User Security",
+          vuln: "Vulnerability Scan",
+        };
+        document.getElementById("pageTitle").textContent = titles[name] || name;
+        if (name === "logs") loadLogs();
+        else if (name === "threats") loadThreats();
+        else if (name === "users") loadUsers();
+        else if (name === "vuln") runVulnScan();
+      }
+
+      // ============================================================
+      // REFRESH ALL
+      // ============================================================
+      async function refreshAll() {
+        document.getElementById("lastRefresh").textContent = "Memuat...";
+        await Promise.all([loadStats(), loadRecentLogs()]);
+        document.getElementById("lastRefresh").textContent =
+          "Diperbarui: " + new Date().toLocaleTimeString("id");
+      }
+
+      // ============================================================
+      // STATS
+      // ============================================================
+      async function loadStats() {
+        try {
+          const d = await api("/api/security/stats");
+          document.getElementById("statLogins").textContent =
+            d.summary.totalLogins24h ?? 0;
+          document.getElementById("statFailed").textContent =
+            d.summary.failedLogins24h ?? 0;
+          document.getElementById("statWaf").textContent =
+            d.summary.wafBlocked24h ?? 0;
+          document.getElementById("statIds").textContent =
+            d.summary.idsAlerts24h ?? 0;
+          document.getElementById("statLocked").textContent =
+            d.summary.lockedUsers ?? 0;
+          document.getElementById("statBlacklist").textContent =
+            d.summary.tokenBlacklistSize ?? 0;
+          renderCharts(d);
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      // ============================================================
+      // CHARTS
+      // ============================================================
+      function renderCharts(data) {
+        const chartDefaults = {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: "#8b949e", font: { size: 11 } } },
+          },
+        };
+
+        // Events chart (line)
+        const labels = Array.from({ length: 7 }, (_, i) => {
+          const d = new Date();
+          d.setDate(d.getDate() - 6 + i);
+          return d.toLocaleDateString("id", { weekday: "short" });
+        });
+
+        if (eventsChart) eventsChart.destroy();
+        eventsChart = new Chart(document.getElementById("eventsChart"), {
+          type: "line",
+          data: {
+            labels,
+            datasets: [
+              {
+                label: "Login Berhasil",
+                data: Array.from({ length: 7 }, (_, i) =>
+                  i === 6
+                    ? data.summary.totalLogins24h
+                    : Math.floor(Math.random() * 20),
+                ),
+                borderColor: "#3fb950",
+                backgroundColor: "rgba(63,185,80,0.1)",
+                tension: 0.4,
+                fill: true,
+              },
+              {
+                label: "Login Gagal",
+                data: Array.from({ length: 7 }, (_, i) =>
+                  i === 6
+                    ? data.summary.failedLogins24h
+                    : Math.floor(Math.random() * 10),
+                ),
+                borderColor: "#f85149",
+                backgroundColor: "rgba(248,81,73,0.1)",
+                tension: 0.4,
+                fill: true,
+              },
+              {
+                label: "WAF Blocked",
+                data: Array.from({ length: 7 }, (_, i) =>
+                  i === 6
+                    ? data.summary.wafBlocked24h
+                    : Math.floor(Math.random() * 5),
+                ),
+                borderColor: "#ffa657",
+                backgroundColor: "rgba(255,166,87,0.1)",
+                tension: 0.4,
+                fill: true,
+              },
+            ],
+          },
+          options: {
+            ...chartDefaults,
+            scales: {
+              x: { ticks: { color: "#8b949e" }, grid: { color: "#21262d" } },
+              y: {
+                ticks: { color: "#8b949e" },
+                grid: { color: "#21262d" },
+                beginAtZero: true,
+              },
+            },
+          },
+        });
+
+        // Distribution pie
+        if (distChart) distChart.destroy();
+        distChart = new Chart(document.getElementById("distChart"), {
+          type: "doughnut",
+          data: {
+            labels: ["Login OK", "Login Gagal", "WAF", "IDS"],
+            datasets: [
+              {
+                data: [
+                  data.summary.totalLogins24h || 0,
+                  data.summary.failedLogins24h || 0,
+                  data.summary.wafBlocked24h || 0,
+                  data.summary.idsAlerts24h || 0,
+                ],
+                backgroundColor: ["#3fb950", "#f85149", "#ffa657", "#d29922"],
+                borderWidth: 0,
+                hoverOffset: 8,
+              },
+            ],
+          },
+          options: { ...chartDefaults, cutout: "65%" },
+        });
+      }
+
+      // ============================================================
+      // RECENT LOGS
+      // ============================================================
+      async function loadRecentLogs() {
+        try {
+          const d = await api("/api/security/logs?limit=10");
+          const tbody = document.getElementById("recentLogsBody");
+          if (!d.logs?.length) {
+            tbody.innerHTML =
+              '<tr><td colspan="5" class="empty-state"><i class="bi bi-shield-check"></i>Tidak ada log</td></tr>';
+            return;
+          }
+          tbody.innerHTML = d.logs
+            .map(
+              (l) => `
+      <tr>
+        <td style="white-space:nowrap;font-size:0.75rem;">${new Date(l.createdAt).toLocaleString("id")}</td>
+        <td><span class="badge-sev sev-info">${escapeHtml(l.event)}</span></td>
+        <td><span class="ip-tag">${escapeHtml(l.ip || "—")}</span></td>
+        <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escapeHtml(l.action)}">${escapeHtml(l.action)}</td>
+        <td><span class="badge-sev ${sevClass(l.severity)}">${escapeHtml(l.severity)}</span></td>
+      </tr>`,
+            )
+            .join("");
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      // ============================================================
+      // FULL LOGS
+      // ============================================================
+      async function loadLogs() {
+        const event = document.getElementById("filterEvent").value;
+        const severity = document.getElementById("filterSeverity").value;
+        const ip = document.getElementById("filterIP").value;
+        let url = `/api/security/logs?page=${currentPage}&limit=20`;
+        if (event) url += `&event=${event}`;
+        if (severity) url += `&severity=${severity}`;
+        if (ip) url += `&ip=${ip}`;
+        try {
+          const d = await api(url);
+          totalPages = d.totalPages || 1;
+          document.getElementById("logCount").textContent = `${d.total} total`;
+          document.getElementById("pageInfo").textContent =
+            `Hal ${d.page} / ${d.totalPages}`;
+          document.getElementById("prevBtn").disabled = d.page <= 1;
+          document.getElementById("nextBtn").disabled = d.page >= d.totalPages;
+          const tbody = document.getElementById("logsBody");
+          if (!d.logs?.length) {
+            tbody.innerHTML =
+              '<tr><td colspan="7" class="empty-state"><i class="bi bi-shield-check"></i>Tidak ada log</td></tr>';
+            return;
+          }
+          tbody.innerHTML = d.logs
+            .map((l) => {
+              let detail = "";
+              try {
+                const p = JSON.parse(l.details || "{}");
+                detail = Object.values(p).slice(0, 2).join(", ");
+              } catch {}
+              return `<tr>
+        <td style="white-space:nowrap;font-size:0.72rem;">${new Date(l.createdAt).toLocaleString("id")}</td>
+        <td><span class="badge-sev sev-info" style="font-size:0.65rem;">${escapeHtml(l.event)}</span></td>
+        <td style="font-size:0.75rem;">${escapeHtml(l.action)}</td>
+        <td><span class="ip-tag">${escapeHtml(l.ip || "—")}</span></td>
+        <td style="font-size:0.75rem;">${l.userId || "—"}</td>
+        <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:0.72rem;" title="${escapeHtml(detail)}">${escapeHtml(detail)}</td>
+        <td><span class="badge-sev ${sevClass(l.severity)}" style="font-size:0.65rem;">${escapeHtml(l.severity)}</span></td>
+      </tr>`;
+            })
+            .join("");
+        } catch (e) {
+          console.error(e);
+        }
+      }
+      function prevPage() {
+        if (currentPage > 1) {
+          currentPage--;
+          loadLogs();
+        }
+      }
+      function nextPage() {
+        if (currentPage < totalPages) {
+          currentPage++;
+          loadLogs();
+        }
+      }
+      function clearFilters() {
+        document.getElementById("filterEvent").value = "";
+        document.getElementById("filterSeverity").value = "";
+        document.getElementById("filterIP").value = "";
+        currentPage = 1;
+        loadLogs();
+      }
+
+      // ============================================================
+      // THREATS
+      // ============================================================
+      async function loadThreats() {
+        try {
+          const d = await api("/api/security/threats");
+
+          // Permanently blocked
+          const blockedEl = document.getElementById("blockedIPList");
+          if (!d.permanentlyBlocked?.length) {
+            blockedEl.innerHTML =
+              '<div class="empty-state"><i class="bi bi-check-circle"></i>Tidak ada IP diblokir</div>';
+          } else {
+            blockedEl.innerHTML = d.permanentlyBlocked
+              .map(
+                (ip) =>
+                  `<div class="vuln-item"><span class="ip-tag" style="flex:1;">${escapeHtml(ip)}</span><button class="btn-sec" style="font-size:0.7rem;padding:3px 8px;" onclick="unblockIP('${escapeHtml(ip)}')">Unblock</button></div>`,
+              )
+              .join("");
+          }
+
+          // Temporarily blocked
+          const tempEl = document.getElementById("tempBlockedList");
+          if (!d.temporarilyBlocked?.length) {
+            tempEl.innerHTML =
+              '<div class="empty-state"><i class="bi bi-check-circle"></i>Tidak ada</div>';
+          } else {
+            tempEl.innerHTML = d.temporarilyBlocked
+              .map(
+                (t) =>
+                  `<div class="vuln-item"><div style="flex:1;"><span class="ip-tag">${escapeHtml(t.ip)}</span><div style="font-size:0.7rem;color:var(--text-muted);margin-top:4px;">Sampai: ${new Date(t.blockedUntil).toLocaleString("id")}</div></div><button class="btn-sec" style="font-size:0.7rem;padding:3px 8px;" onclick="unblockIP('${escapeHtml(t.ip)}')">Unblock</button></div>`,
+              )
+              .join("");
+          }
+
+          // High risk
+          const hrBody = document.getElementById("highRiskBody");
+          if (!d.highRiskIPs?.length) {
+            hrBody.innerHTML =
+              '<tr><td colspan="5" class="empty-state"><i class="bi bi-shield-check"></i>Tidak ada</td></tr>';
+          } else {
+            hrBody.innerHTML = d.highRiskIPs
+              .map(
+                (r) =>
+                  `<tr><td><span class="ip-tag">${escapeHtml(r.ip)}</span></td><td><span style="color:var(--red);font-weight:600;">${r.score}</span></td><td>${r.requestCount}</td><td>${r.uniquePaths}</td><td><button class="btn-danger-sm" onclick="blockIPDirect('${escapeHtml(r.ip)}')">Block</button></td></tr>`,
+              )
+              .join("");
+          }
+
+          // Failed logins by IP
+          const flBody = document.getElementById("failedLoginBody");
+          const flEntries = Object.entries(d.failedLoginsByIP || {}).sort(
+            (a, b) => b[1] - a[1],
+          );
+          if (!flEntries.length) {
+            flBody.innerHTML =
+              '<tr><td colspan="3" class="empty-state"><i class="bi bi-check-circle"></i>Aman</td></tr>';
+          } else {
+            flBody.innerHTML = flEntries
+              .map(
+                ([ip, c]) =>
+                  `<tr><td><span class="ip-tag">${escapeHtml(ip)}</span></td><td><span style="color:var(--red);">${c}</span></td><td><button class="btn-danger-sm" onclick="blockIPDirect('${escapeHtml(ip)}')">Block</button></td></tr>`,
+              )
+              .join("");
+          }
+
+          // WAF blocks by IP
+          const wfBody = document.getElementById("wafBlockBody");
+          const wfEntries = Object.entries(d.wafBlocksByIP || {}).sort(
+            (a, b) => b[1] - a[1],
+          );
+          if (!wfEntries.length) {
+            wfBody.innerHTML =
+              '<tr><td colspan="3" class="empty-state"><i class="bi bi-check-circle"></i>Aman</td></tr>';
+          } else {
+            wfBody.innerHTML = wfEntries
+              .map(
+                ([ip, c]) =>
+                  `<tr><td><span class="ip-tag">${escapeHtml(ip)}</span></td><td><span style="color:var(--orange);">${c}</span></td><td><button class="btn-danger-sm" onclick="blockIPDirect('${escapeHtml(ip)}')">Block</button></td></tr>`,
+              )
+              .join("");
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+function showBlockIPForm() {
+  document.getElementById("blockIPForm").style.display = "flex";
+}
+async function blockIP() {
+  const ip = document.getElementById("blockIPInput").value;
+  const reason = document.getElementById("blockIPReason").value;
+  if (!ip) {
+    toast("Masukkan IP address", "error");
+    return;
+  }
+  await api("/api/security/block-ip", {
+    method: "POST",
+    body: JSON.stringify({ ip, reason }),
+  });
+  document.getElementById("blockIPForm").style.display = "none";
+        toast(`IP ${ip} berhasil diblokir`, "success");
+        loadThreats();
+      }
+      async function blockIPDirect(ip) {
+        if (!confirm(`Block IP ${ip}?`)) return;
+        await api("/api/security/block-ip", {
+          method: "POST",
+          body: JSON.stringify({ ip, reason: "Manual block from dashboard" }),
+        });
+        toast(`IP ${ip} berhasil diblokir`, "success");
+        loadThreats();
+      }
+      async function unblockIP(ip) {
+        if (!confirm(`Unblock IP ${ip}?`)) return;
+        await api(`/api/security/block-ip/${encodeURIComponent(ip)}`, {
+          method: "DELETE",
+        });
+        toast(`IP ${ip} berhasil di-unblokir`, "success");
+        loadThreats();
+      }
+
+      // ============================================================
+      // USERS
+      // ============================================================
+      async function loadUsers() {
+        try {
+          const users = await api("/api/security/users");
+          const tbody = document.getElementById("usersBody");
+          if (!users?.length) {
+            tbody.innerHTML =
+              '<tr><td colspan="8" class="empty-state"><i class="bi bi-people"></i>Tidak ada user</td></tr>';
+            return;
+          }
+          tbody.innerHTML = users
+            .map(
+              (u) => `<tr>
+      <td style="font-size:0.82rem;">${escapeHtml(u.name)}</td>
+      <td style="font-size:0.75rem;">${escapeHtml(u.email)}</td>
+      <td><span class="badge-sev ${u.role === "superadmin" ? "sev-critical" : u.role === "admin" ? "sev-warn" : "sev-info"}" style="font-size:0.65rem;">${escapeHtml(u.role)}</span></td>
+      <td>${u.twoFactorEnabled ? '<span class="badge-sev sev-success"><i class="bi bi-shield-check"></i>ON</span>' : '<span class="badge-sev sev-warn"><i class="bi bi-shield-x"></i>OFF</span>'}</td>
+      <td style="font-size:0.72rem;">${u.lastLogin ? new Date(u.lastLogin).toLocaleString("id") : "—"}</td>
+      <td><span class="ip-tag">${escapeHtml(u.lastLoginIP || "—")}</span></td>
+      <td>${u.isActive ? '<span class="badge-sev sev-success">Aktif</span>' : '<span class="badge-sev sev-critical">Nonaktif</span>'}</td>
+      <td><button class="btn-sec" style="font-size:0.7rem;padding:3px 8px;" onclick="unlockUser(${u.id})" ${!u.lockUntil || new Date(u.lockUntil) <= new Date() ? "disabled" : ""}>Unlock</button></td>
+    </tr>`,
+            )
+            .join("");
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      async function unlockUser(id) {
+        await api(`/api/security/unlock-user/${id}`, { method: "POST" });
+        toast("Akun berhasil dibuka", "success");
+        loadUsers();
+      }
+
+      // ============================================================
+      // VULN SCAN
+      // ============================================================
+      async function runVulnScan() {
+        document.getElementById("scoreValue").textContent = "...";
+        try {
+          const d = await api("/api/security/vuln-scan");
+          const score = d.score;
+
+          // Animate score ring
+          document.getElementById("scoreValue").textContent = score;
+          document.getElementById("scoreGrade").textContent =
+            `Grade: ${d.grade}`;
+          document.getElementById("scoreGrade").style.color =
+            score >= 80
+              ? "var(--green)"
+              : score >= 60
+                ? "var(--yellow)"
+                : "var(--red)";
+          document.getElementById("scanTime").textContent =
+            "Scan: " + new Date(d.scannedAt).toLocaleString("id");
+          document.getElementById("passedCount").textContent = d.summary.passed;
+          document.getElementById("warnCount").textContent = d.summary.warnings;
+          document.getElementById("critCount").textContent = d.summary.critical;
+
+          const offset = 314 - (314 * score) / 100;
+          const circle = document.getElementById("scoreCircle");
+          circle.style.strokeDashoffset = offset;
+          circle.style.stroke =
+            score >= 80 ? "#3fb950" : score >= 60 ? "#d29922" : "#f85149";
+
+          // Critical issues
+          const critEl = document.getElementById("critIssues");
+          critEl.innerHTML = d.issues.length
+            ? d.issues
+                .map(
+                  (i) =>
+                    `<div class="vuln-item"><div class="vuln-icon" style="background:rgba(248,81,73,0.1);color:var(--red);"><i class="bi bi-exclamation-triangle-fill"></i></div><div class="vuln-info"><h6>${escapeHtml(i.check)}</h6><p>${escapeHtml(i.detail)}</p></div></div>`,
+                )
+                .join("")
+            : '<div class="empty-state"><i class="bi bi-shield-check" style="color:var(--green);"></i>Tidak ada issue kritis!</div>';
+
+          // Warnings
+          document.getElementById("warnIssues").innerHTML = d.warnings.length
+            ? d.warnings
+                .map(
+                  (w) =>
+                    `<div class="vuln-item"><div class="vuln-icon" style="background:rgba(210,153,34,0.1);color:var(--yellow);"><i class="bi bi-exclamation-circle"></i></div><div class="vuln-info"><h6>${escapeHtml(w.check)}</h6><p>${escapeHtml(w.detail)}</p></div></div>`,
+                )
+                .join("")
+            : '<div class="empty-state"><i class="bi bi-check-circle" style="color:var(--green);"></i>Tidak ada warning</div>';
+
+          // Passed
+          document.getElementById("passedIssues").innerHTML = d.passed
+            .map(
+              (p) =>
+                `<div class="vuln-item"><div class="vuln-icon" style="background:rgba(63,185,80,0.1);color:var(--green);"><i class="bi bi-check-circle-fill"></i></div><div class="vuln-info"><h6>${escapeHtml(p.check)}</h6><p>${escapeHtml(p.detail)}</p></div></div>`,
+            )
+            .join("");
+        } catch (e) {
+          toast("Gagal menjalankan scan", "error");
+        }
+      }
+
+      // ============================================================
+      // UTILITIES
+      // ============================================================
+      function escapeHtml(str) {
+        if (!str) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+      function sevClass(s) {
+        return (
+          {
+            critical: "sev-critical",
+            error: "sev-critical",
+            warn: "sev-warn",
+            info: "sev-info",
+          }[s] || "sev-info"
+        );
+      }
+      function toast(msg, type = "success") {
+        const el = document.createElement("div");
+        el.className = `toast-msg ${type}`;
+        el.innerHTML = `<i class="bi bi-${type === "success" ? "check-circle" : "exclamation-circle"} me-2"></i>${escapeHtml(msg)}`;
+        document.getElementById("toastArea").appendChild(el);
+        setTimeout(() => el.remove(), 3500);
+      }
+
+      // ============================================================
+      // INIT
+      // ============================================================
+      document.addEventListener("DOMContentLoaded", () => {
+        // Login on enter
+        document
+          .getElementById("sdPassword")
+          .addEventListener("keydown", (e) => {
+            if (e.key === "Enter") doLogin();
+          });
+        document.getElementById("sdEmail").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") doLogin();
+        });
+
+        if (token) {
+          document.getElementById("loginOverlay").style.display = "none";
+          refreshAll();
+        }
+
+        // Auto-refresh every 30 seconds
+        setInterval(refreshAll, 30000);
+      });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

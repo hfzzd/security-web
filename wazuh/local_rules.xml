@@ -1,0 +1,81 @@
+<!-- Custom Wazuh Rules for SampahKita Application -->
+<group name="sampahkita_rules,">
+  <!-- Base rule for JSON logs from SampahKita -->
+  <rule id="100100" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="event">\.+</field>
+    <description>SampahKita application security log event.</description>
+  </rule>
+
+  <!-- Login Success -->
+  <rule id="100101" level="3">
+    <if_sid>100100</if_sid>
+    <field name="message">^LOGIN_SUCCESS$</field>
+    <description>SampahKita: User login successful.</description>
+    <group>authentication_success,gpg13_7.1,gpg13_7.2</group>
+  </rule>
+
+  <!-- Login Failed -->
+  <rule id="100102" level="5">
+    <if_sid>100100</if_sid>
+    <field name="message">^LOGIN_FAILED$</field>
+    <description>SampahKita: User login failed attempt.</description>
+    <group>authentication_failed,gpg13_7.1</group>
+  </rule>
+
+  <!-- Account Locked -->
+  <rule id="100103" level="8">
+    <if_sid>100100</if_sid>
+    <field name="message">^ACCOUNT_LOCKED$</field>
+    <description>SampahKita: User account locked due to excessive failed attempts.</description>
+    <group>authentication_lockout,gpg13_7.1</group>
+  </rule>
+
+  <!-- WAF Blocked -->
+  <rule id="100104" level="10">
+    <if_sid>100100</if_sid>
+    <field name="message">^WAF_BLOCKED$</field>
+    <description>SampahKita: WAF blocked an incoming attack vector.</description>
+    <group>attack,ids</group>
+  </rule>
+
+  <!-- IDS Alerts -->
+  <rule id="100105" level="9">
+    <if_sid>100100</if_sid>
+    <field name="message">^IDS_ALERT$</field>
+    <description>SampahKita: Application level IDS flagged anomalous IP activity.</description>
+    <group>anomaly,ids</group>
+  </rule>
+
+  <!-- Rate Limit Exceeded -->
+  <rule id="100106" level="6">
+    <if_sid>100100</if_sid>
+    <field name="message">^RATE_LIMIT_EXCEEDED$</field>
+    <description>SampahKita: Rate limit exceeded by IP.</description>
+    <group>rate_limiting</group>
+  </rule>
+
+  <!-- Suspicious File Uploads -->
+  <rule id="100107" level="11">
+    <if_sid>100100</if_sid>
+    <field name="message">^SUSPICIOUS_UPLOAD$</field>
+    <description>SampahKita: Dangerous file upload attempt blocked!</description>
+    <group>attack,malware</group>
+  </rule>
+
+  <!-- Admin role updates -->
+  <rule id="100108" level="7">
+    <if_sid>100100</if_sid>
+    <field name="message">^ROLE_CHANGED$</field>
+    <description>SampahKita: User role has been escalated or modified by an administrator.</description>
+    <group>audit,admin</group>
+  </rule>
+
+  <!-- AI Anomaly Detection -->
+  <rule id="100109" level="10">
+    <if_sid>100100</if_sid>
+    <field name="message">^AI_ANOMALY_DETECTION$</field>
+    <description>SampahKita: AI Anomaly Detection engine blocked statistical injection payload.</description>
+    <group>attack,anomaly</group>
+  </rule>
+</group>

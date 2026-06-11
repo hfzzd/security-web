@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Environment variables — JANGAN PERNAH commit file ini!
+.env
+.env.local
+.env.production
+.env.*
+
+# Logs
+logs/
+*.log
+
+# Uploads (user-generated content)
+uploads/
+
+# SSL Certificates
+nginx/certs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+
+# Build artifacts
+dist/
+build/

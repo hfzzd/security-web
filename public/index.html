@@ -1,0 +1,1824 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sampah Masyarakat</title>
+    <meta
+      name="description"
+      content="Aplikasi manajemen pengambilan sampah berbasis lokasi. Jadwalkan pengambilan dan laporkan masalah sampah di sekitar Anda."
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+
+  <body>
+    <!-- ============================================================
+       NAVBAR
+       ============================================================ -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+      <div class="container">
+        <a class="navbar-brand" href="#">
+          <div class="brand-icon">♻️</div>
+          <div>
+            <span>Sampah Masyarakat</span>
+            <span class="brand-sub">Kelola Sampah, Jaga Bumi</span>
+          </div>
+        </a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto align-items-lg-center gap-1">
+            <li class="nav-item">
+              <a class="nav-link active" href="#"
+                ><i class="bi bi-house-door me-1"></i>Beranda</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#jadwal"
+                ><i class="bi bi-calendar3 me-1"></i>Jadwal</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#laporan"
+                ><i class="bi bi-flag me-1"></i>Laporan</a
+              >
+            </li>
+            <li class="nav-item" id="adminMenu" style="display: none">
+              <a class="nav-link" href="#admin"
+                ><i class="bi bi-shield-check me-1"></i>Admin Panel</a
+              >
+            </li>
+            <li class="nav-item" id="loginButton">
+              <a class="nav-link btn-login ms-2" href="#login">
+                <i class="bi bi-box-arrow-in-right me-1"></i>Masuk
+              </a>
+            </li>
+            <li
+              class="nav-item dropdown"
+              id="userDropdown"
+              style="display: none"
+            >
+              <a
+                class="nav-link dropdown-toggle d-flex align-items-center gap-2"
+                href="#"
+                id="navbarDropdown"
+                role="button"
+                data-bs-toggle="dropdown"
+              >
+                <span
+                  style="
+                    width: 32px;
+                    height: 32px;
+                    background: rgba(255, 255, 255, 0.2);
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 0.9rem;
+                  "
+                >
+                  <i class="bi bi-person-fill"></i>
+                </span>
+                <span id="userName">User</span>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                  <a class="dropdown-item" href="#profile"
+                    ><i class="bi bi-person-circle"></i>Profil Saya</a
+                  >
+                </li>
+                <li>
+                  <a class="dropdown-item" href="#jadwal-saya"
+                    ><i class="bi bi-calendar-check"></i>Jadwal Saya</a
+                  >
+                </li>
+                <li>
+                  <a class="dropdown-item" href="#laporan-saya"
+                    ><i class="bi bi-journal-text"></i>Laporan Saya</a
+                  >
+                </li>
+                <li>
+                  <hr class="dropdown-divider" />
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item text-danger"
+                    href="#"
+                    id="logoutButton"
+                    ><i class="bi bi-box-arrow-right"></i>Keluar</a
+                  >
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ============================================================
+       MAIN CONTENT
+       ============================================================ -->
+    <div id="mainContent">
+      <!-- ========== HOME PAGE ========== -->
+      <section id="home" class="py-0">
+        <!-- Hero -->
+        <div class="hero-section">
+          <span class="deco-recycle" style="top: 10%; right: 5%">♻️</span>
+          <span class="deco-recycle" style="bottom: 20%; left: 3%">🌿</span>
+          <div class="container">
+            <div class="row align-items-center">
+              <div class="col-lg-6">
+                <div class="hero-badge">
+                  <div class="dot"></div>
+                  Platform Pengelolaan Sampah #1
+                </div>
+                <h1 class="hero-title">
+                  Bumi Lebih Bersih<br />
+                  Dimulai dari <span class="highlight">Kita</span>
+                </h1>
+                <p class="hero-desc">
+                  Jadwalkan pengambilan sampah, laporkan titik sampah liar, dan
+                  pantau progres penanganan sampah di lingkungan Anda secara
+                  real-time.
+                </p>
+                <div class="d-flex gap-3 flex-wrap">
+                  <button class="btn-hero-primary" id="homeJadwalButton">
+                    <i class="bi bi-calendar-plus"></i>Buat Jadwal
+                  </button>
+                  <button class="btn-hero-secondary" id="homeLaporanButton">
+                    <i class="bi bi-flag"></i>Lapor Sekarang
+                  </button>
+                </div>
+              </div>
+              <div class="col-lg-6"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="features-section">
+          <div class="container">
+            <div class="text-center mb-5">
+              <div class="section-label">
+                <i class="bi bi-stars"></i>Fitur Unggulan
+              </div>
+              <h2 class="section-title">Semua yang Anda Butuhkan</h2>
+              <p class="section-desc">
+                Kelola sampah di lingkungan Anda dengan mudah dan efisien
+                melalui fitur-fitur lengkap Sampah Masyarakat.
+              </p>
+            </div>
+            <div class="row g-4">
+              <div class="col-md-4">
+                <div class="feature-card">
+                  <div class="feature-icon-wrap icon-green">
+                    <i class="bi bi-calendar-check"></i>
+                  </div>
+                  <h5>Jadwalkan Pengambilan</h5>
+                  <p>
+                    Buat jadwal pengambilan sampah sesuai kebutuhan dan lokasi
+                    Anda. Tim kami akan datang tepat waktu.
+                  </p>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="feature-card">
+                  <div class="feature-icon-wrap icon-lime">
+                    <i class="bi bi-geo-alt-fill"></i>
+                  </div>
+                  <h5>Berbasis Lokasi</h5>
+                  <p>
+                    Lihat jadwal dan laporan berdasarkan lokasi Anda secara
+                    akurat. Semua terintegrasi dalam satu platform.
+                  </p>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="feature-card">
+                  <div class="feature-icon-wrap icon-earth">
+                    <i class="bi bi-flag-fill"></i>
+                  </div>
+                  <h5>Laporkan Masalah</h5>
+                  <p>
+                    Temukan tumpukan sampah liar? Laporkan sekarang lengkap
+                    dengan foto dan lokasi untuk ditindaklanjuti.
+                  </p>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="feature-card">
+                  <div class="feature-icon-wrap icon-blue">
+                    <i class="bi bi-graph-up-arrow"></i>
+                  </div>
+                  <h5>Pantau Progres</h5>
+                  <p>
+                    Lacak status laporan dan jadwal Anda secara real-time.
+                    Transparan dari laporan hingga penyelesaian.
+                  </p>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="feature-card">
+                  <div class="feature-icon-wrap icon-yellow">
+                    <i class="bi bi-recycle"></i>
+                  </div>
+                  <h5>Daur Ulang Cerdas</h5>
+                  <p>
+                    Informasi pilah sampah dan program daur ulang tersedia untuk
+                    membantu Anda berkontribusi lebih.
+                  </p>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="feature-card">
+                  <div class="feature-icon-wrap icon-green">
+                    <i class="bi bi-shield-check"></i>
+                  </div>
+                  <h5>Aman & Terpercaya</h5>
+                  <p>
+                    Data Anda dilindungi dengan enkripsi tingkat tinggi. Sistem
+                    keamanan berlapis menjaga privasi Anda.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- How it works -->
+        <div class="how-section">
+          <div class="container">
+            <div class="text-center mb-5">
+              <div class="section-label">
+                <i class="bi bi-info-circle"></i>Cara Kerja
+              </div>
+              <h2 class="section-title">Mudah dalam 3 Langkah</h2>
+            </div>
+            <div class="row g-4 justify-content-center">
+              <div class="col-md-4">
+                <div class="step-card">
+                  <div class="step-number">1</div>
+                  <h6>Daftar & Masuk</h6>
+                  <p>
+                    Buat akun gratis dan masuk ke platform Sampah Masyarakat
+                    menggunakan email Anda.
+                  </p>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="step-card">
+                  <div class="step-number">2</div>
+                  <h6>Buat Jadwal atau Laporan</h6>
+                  <p>
+                    Jadwalkan pengambilan sampah atau laporkan masalah sampah di
+                    sekitar Anda.
+                  </p>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="step-card">
+                  <div class="step-number">3</div>
+                  <h6>Pantau & Selesai</h6>
+                  <p>
+                    Lacak status secara real-time hingga sampah diambil atau
+                    laporan diselesaikan.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== LOGIN PAGE ========== -->
+      <section id="login" class="d-none">
+        <div class="container">
+          <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+              <div class="auth-card">
+                <div class="text-center mb-4">
+                  <div class="auth-icon">♻️</div>
+                  <h2>Selamat Datang</h2>
+                  <p class="auth-sub">
+                    Masuk untuk mengelola sampah di lingkungan Anda
+                  </p>
+                </div>
+                <form id="loginForm">
+                  <div class="mb-3">
+                    <label for="loginEmail" class="form-label"
+                      >Alamat Email</label
+                    >
+                    <div class="input-group">
+                      <span class="input-group-text"
+                        ><i class="bi bi-envelope-fill"></i
+                      ></span>
+                      <input
+                        type="email"
+                        class="form-control"
+                        id="loginEmail"
+                        placeholder="email@contoh.com"
+                        required
+                      />
+                    </div>
+                  </div>
+                  <div class="mb-4">
+                    <label for="loginPassword" class="form-label"
+                      >Password</label
+                    >
+                    <div class="input-group">
+                      <span class="input-group-text"
+                        ><i class="bi bi-lock-fill"></i
+                      ></span>
+                      <input
+                        type="password"
+                        class="form-control"
+                        id="loginPassword"
+                        placeholder="Masukkan password"
+                        required
+                      />
+                    </div>
+                    <div class="text-end mt-1">
+                      <a
+                        href="/reset-password"
+                        style="
+                          font-size: 0.8rem;
+                          color: var(--green-mid);
+                          text-decoration: none;
+                        "
+                        >Lupa password?</a
+                      >
+                    </div>
+                  </div>
+                  <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-success btn-lg">
+                      <i class="bi bi-box-arrow-in-right me-2"></i>Masuk
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary"
+                      id="showRegisterButton"
+                    >
+                      Belum punya akun? <strong>Daftar Gratis</strong>
+                    </button>
+                  </div>
+                </form>
+                <div
+                  class="alert alert-danger mt-3 d-none"
+                  id="loginAlert"
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== REGISTER PAGE ========== -->
+      <section id="register" class="d-none">
+        <div class="container">
+          <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+              <div class="auth-card">
+                <div class="text-center mb-4">
+                  <div class="auth-icon">🌿</div>
+                  <h2>Bergabung Bersama Kami</h2>
+                  <p class="auth-sub">
+                    Daftar dan mulai berkontribusi untuk lingkungan yang lebih
+                    bersih
+                  </p>
+                </div>
+                <form id="registerForm">
+                  <div class="mb-3">
+                    <label for="registerName" class="form-label"
+                      >Nama Lengkap</label
+                    >
+                    <div class="input-group">
+                      <span class="input-group-text"
+                        ><i class="bi bi-person-fill"></i
+                      ></span>
+                      <input
+                        type="text"
+                        class="form-control"
+                        id="registerName"
+                        placeholder="Nama lengkap Anda"
+                        required
+                      />
+                    </div>
+                  </div>
+                  <div class="mb-3">
+                    <label for="registerEmail" class="form-label"
+                      >Alamat Email</label
+                    >
+                    <div class="input-group">
+                      <span class="input-group-text"
+                        ><i class="bi bi-envelope-fill"></i
+                      ></span>
+                      <input
+                        type="email"
+                        class="form-control"
+                        id="registerEmail"
+                        placeholder="email@contoh.com"
+                        required
+                      />
+                    </div>
+                  </div>
+                  <div class="mb-3">
+                    <label for="registerPassword" class="form-label"
+                      >Password</label
+                    >
+                    <div class="input-group">
+                      <span class="input-group-text"
+                        ><i class="bi bi-lock-fill"></i
+                      ></span>
+                      <input
+                        type="password"
+                        class="form-control"
+                        id="registerPassword"
+                        placeholder="Min. 8 karakter"
+                        required
+                        minlength="6"
+                      />
+                    </div>
+                    <div class="form-text">
+                      <i class="bi bi-info-circle me-1"></i>Gunakan kombinasi
+                      huruf, angka, dan simbol
+                    </div>
+                  </div>
+                  <div class="mb-4">
+                    <label for="registerLocation" class="form-label"
+                      >Lokasi / Kelurahan</label
+                    >
+                    <div class="input-group">
+                      <span class="input-group-text"
+                        ><i class="bi bi-geo-alt-fill"></i
+                      ></span>
+                      <input
+                        type="text"
+                        class="form-control"
+                        id="registerLocation"
+                        placeholder="Contoh: Kebayoran Baru, Jakarta"
+                        required
+                      />
+                    </div>
+                  </div>
+                  <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-success btn-lg">
+                      <i class="bi bi-person-check me-2"></i>Buat Akun
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary"
+                      id="showLoginButton"
+                    >
+                      Sudah punya akun? <strong>Masuk</strong>
+                    </button>
+                  </div>
+                </form>
+                <div
+                  class="alert alert-danger mt-3 d-none"
+                  id="registerAlert"
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== JADWAL PAGE ========== -->
+      <section id="jadwal" class="d-none">
+        <div class="page-header">
+          <div class="container">
+            <div class="page-header-inner">
+              <div>
+                <h2>
+                  <i class="bi bi-calendar3 me-2"></i>Jadwal Pengambilan Sampah
+                </h2>
+                <p>Lihat jadwal pengambilan sampah di lokasi Anda</p>
+              </div>
+              <button class="btn-hero-primary" id="buatJadwalButton">
+                <i class="bi bi-plus-lg"></i>Buat Jadwal Baru
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="container section-content">
+          <div class="card">
+            <div class="card-body">
+              <div class="mb-4">
+                <label for="filterLokasi" class="form-label"
+                  >Filter berdasarkan lokasi</label
+                >
+                <select
+                  class="form-select"
+                  id="filterLokasi"
+                  style="max-width: 320px"
+                >
+                  <option value="">🗺️ Semua Lokasi</option>
+                </select>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                  <thead>
+                    <tr>
+                      <th><i class="bi bi-calendar3 me-1"></i>Tanggal</th>
+                      <th><i class="bi bi-clock me-1"></i>Waktu</th>
+                      <th><i class="bi bi-geo-alt me-1"></i>Lokasi</th>
+                      <th>Status</th>
+                      <th>Keterangan</th>
+                    </tr>
+                  </thead>
+                  <tbody id="jadwalTableBody"></tbody>
+                </table>
+              </div>
+              <div id="jadwalEmpty" class="empty-state-wrap d-none">
+                <span class="empty-state-icon">🗑️</span>
+                <p>Belum ada jadwal pengambilan sampah</p>
+              </div>
+              <div id="jadwalLoading" class="text-center py-5">
+                <div class="spinner-border text-success" role="status">
+                  <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-2 text-muted" style="font-size: 0.85rem">
+                  Memuat jadwal…
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== FORM BUAT JADWAL ========== -->
+      <section id="buatJadwal" class="d-none">
+        <div class="page-header">
+          <div class="container">
+            <h2><i class="bi bi-calendar-plus me-2"></i>Buat Jadwal Baru</h2>
+            <p>Isi detail jadwal pengambilan sampah Anda</p>
+          </div>
+        </div>
+        <div class="container section-content">
+          <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-7">
+              <div class="card">
+                <div class="card-body">
+                  <form id="jadwalForm">
+                    <div class="row g-3">
+                      <div class="col-md-6">
+                        <label for="jadwalTanggal" class="form-label"
+                          >Tanggal Pengambilan</label
+                        >
+                        <input
+                          type="date"
+                          class="form-control"
+                          id="jadwalTanggal"
+                          required
+                        />
+                      </div>
+                      <div class="col-md-6">
+                        <label for="jadwalWaktu" class="form-label"
+                          >Waktu Pengambilan</label
+                        >
+                        <input
+                          type="time"
+                          class="form-control"
+                          id="jadwalWaktu"
+                          required
+                        />
+                      </div>
+                      <div class="col-12">
+                        <label for="jadwalLokasi" class="form-label"
+                          >Lokasi / Alamat</label
+                        >
+                        <div class="input-group">
+                          <span class="input-group-text"
+                            ><i class="bi bi-geo-alt-fill"></i
+                          ></span>
+                          <input
+                            type="text"
+                            class="form-control"
+                            id="jadwalLokasi"
+                            placeholder="Masukkan lokasi lengkap"
+                            required
+                          />
+                        </div>
+                      </div>
+                      <div class="col-12">
+                        <label for="jadwalKeterangan" class="form-label"
+                          >Keterangan
+                          <span
+                            style="
+                              font-weight: 400;
+                              text-transform: none;
+                              font-size: 0.8rem;
+                            "
+                            >(opsional)</span
+                          ></label
+                        >
+                        <textarea
+                          class="form-control"
+                          id="jadwalKeterangan"
+                          rows="3"
+                          placeholder="Contoh: jenis sampah, volume perkiraan, dll."
+                        ></textarea>
+                      </div>
+                    </div>
+                    <div
+                      class="d-flex justify-content-between align-items-center mt-4 pt-2"
+                      style="border-top: 1px solid var(--border)"
+                    >
+                      <button
+                        type="button"
+                        class="btn btn-outline-secondary"
+                        id="cancelJadwalButton"
+                      >
+                        <i class="bi bi-arrow-left me-1"></i>Batal
+                      </button>
+                      <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-lg me-1"></i>Simpan Jadwal
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== LAPORAN PAGE ========== -->
+      <section id="laporan" class="d-none">
+        <div class="page-header">
+          <div class="container">
+            <div class="page-header-inner">
+              <div>
+                <h2><i class="bi bi-flag me-2"></i>Laporan Masalah Sampah</h2>
+                <p>Lihat dan buat laporan masalah sampah di sekitar Anda</p>
+              </div>
+              <button class="btn-hero-primary" id="buatLaporanButton">
+                <i class="bi bi-plus-lg"></i>Buat Laporan
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="container section-content">
+          <div class="row g-4" id="laporanContainer"></div>
+          <div id="laporanEmpty" class="empty-state-wrap d-none">
+            <span class="empty-state-icon">📋</span>
+            <p>Belum ada laporan masalah sampah</p>
+          </div>
+          <div id="laporanLoading" class="text-center py-5">
+            <div class="spinner-border text-success" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2 text-muted" style="font-size: 0.85rem">
+              Memuat laporan…
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== FORM BUAT LAPORAN ========== -->
+      <section id="buatLaporan" class="d-none">
+        <div class="page-header">
+          <div class="container">
+            <h2><i class="bi bi-flag-fill me-2"></i>Buat Laporan Baru</h2>
+            <p>Laporkan masalah sampah yang Anda temukan</p>
+          </div>
+        </div>
+        <div class="container section-content">
+          <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-7">
+              <div class="card">
+                <div class="card-body">
+                  <form id="laporanForm">
+                    <div class="mb-3">
+                      <label for="laporanJudul" class="form-label"
+                        >Judul Laporan</label
+                      >
+                      <input
+                        type="text"
+                        class="form-control"
+                        id="laporanJudul"
+                        placeholder="Contoh: Tumpukan Sampah di Depan Kantor RW"
+                        required
+                      />
+                    </div>
+                    <div class="mb-3">
+                      <label for="laporanDeskripsi" class="form-label"
+                        >Deskripsi Masalah</label
+                      >
+                      <textarea
+                        class="form-control"
+                        id="laporanDeskripsi"
+                        rows="4"
+                        placeholder="Jelaskan kondisi sampah, volume, jenis sampah, dll."
+                        required
+                      ></textarea>
+                    </div>
+                    <div class="mb-3">
+                      <label for="laporanLokasi" class="form-label"
+                        >Lokasi Masalah</label
+                      >
+                      <div class="input-group">
+                        <span class="input-group-text"
+                          ><i class="bi bi-geo-alt-fill"></i
+                        ></span>
+                        <input
+                          type="text"
+                          class="form-control"
+                          id="laporanLokasi"
+                          placeholder="Alamat atau nama lokasi"
+                          required
+                        />
+                      </div>
+                    </div>
+                    <div class="mb-4">
+                      <label for="laporanGambarFile" class="form-label"
+                        >Foto Bukti
+                        <span
+                          style="
+                            font-weight: 400;
+                            text-transform: none;
+                            font-size: 0.8rem;
+                          "
+                          >(opsional)</span
+                        ></label
+                      >
+                      <input
+                        type="file"
+                        class="form-control"
+                        id="laporanGambarFile"
+                        accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
+                      />
+                      <!-- hidden input untuk kompatibilitas -->
+                      <input type="hidden" id="laporanGambar" />
+                      <div class="form-text">
+                        <i class="bi bi-info-circle me-1"></i>Format: JPG, PNG,
+                        GIF, WEBP. Maks 5MB.
+                      </div>
+                    </div>
+                    <div
+                      class="d-flex justify-content-between align-items-center pt-2"
+                      style="border-top: 1px solid var(--border)"
+                    >
+                      <button
+                        type="button"
+                        class="btn btn-outline-secondary"
+                        id="cancelLaporanButton"
+                      >
+                        <i class="bi bi-arrow-left me-1"></i>Batal
+                      </button>
+                      <button type="submit" class="btn btn-success">
+                        <i class="bi bi-send me-1"></i>Kirim Laporan
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== ADMIN PANEL ========== -->
+      <section id="admin" class="d-none">
+        <div class="page-header">
+          <div class="container">
+            <h2><i class="bi bi-shield-check me-2"></i>Admin Panel</h2>
+            <p>
+              Kelola jadwal, laporan, dan pengguna platform Sampah Masyarakat
+            </p>
+          </div>
+        </div>
+        <div class="container section-content">
+          <ul class="nav nav-tabs mb-4" id="adminTabs">
+            <li class="nav-item">
+              <a
+                class="nav-link active admin-tab"
+                id="adminJadwalTab"
+                href="javascript:void(0);"
+              >
+                <i class="bi bi-calendar3 me-1"></i>Kelola Jadwal
+              </a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link admin-tab"
+                id="adminLaporanTab"
+                href="javascript:void(0);"
+              >
+                <i class="bi bi-flag me-1"></i>Kelola Laporan
+              </a>
+            </li>
+            <li class="nav-item superadmin-only" style="display: none">
+              <a
+                class="nav-link admin-tab"
+                id="adminUsersTab"
+                href="javascript:void(0);"
+              >
+                <i class="bi bi-people me-1"></i>User & Admin
+              </a>
+            </li>
+          </ul>
+
+          <div class="tab-content">
+            <!-- Admin Jadwal Tab -->
+            <div class="admin-section" id="adminJadwal">
+              <div class="card">
+                <div class="card-header-green">
+                  <h5>
+                    <i class="bi bi-calendar3 me-2"></i>Daftar Jadwal
+                    Pengambilan Sampah
+                  </h5>
+                </div>
+                <div class="card-body">
+                  <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                      <thead>
+                        <tr>
+                          <th>Tanggal</th>
+                          <th>Waktu</th>
+                          <th>Lokasi</th>
+                          <th>Pengguna</th>
+                          <th>Status</th>
+                          <th>Aksi</th>
+                        </tr>
+                      </thead>
+                      <tbody id="adminJadwalTableBody"></tbody>
+                    </table>
+                  </div>
+                  <div id="adminJadwalEmpty" class="empty-state-wrap d-none">
+                    <span class="empty-state-icon">🗑️</span>
+                    <p>Belum ada jadwal pengambilan sampah</p>
+                  </div>
+                  <div id="adminJadwalLoading" class="text-center py-5">
+                    <div class="spinner-border text-success" role="status">
+                      <span class="visually-hidden">Loading...</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Admin Laporan Tab -->
+            <div class="admin-section d-none" id="adminLaporan">
+              <div class="card">
+                <div class="card-header-green">
+                  <h5>
+                    <i class="bi bi-flag me-2"></i>Daftar Laporan Masalah Sampah
+                  </h5>
+                </div>
+                <div class="card-body">
+                  <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                      <thead>
+                        <tr>
+                          <th>Tanggal</th>
+                          <th>Judul</th>
+                          <th>Lokasi</th>
+                          <th>Pengguna</th>
+                          <th>Status</th>
+                          <th>Aksi</th>
+                        </tr>
+                      </thead>
+                      <tbody id="adminLaporanTableBody"></tbody>
+                    </table>
+                  </div>
+                  <div id="adminLaporanEmpty" class="empty-state-wrap d-none">
+                    <span class="empty-state-icon">📋</span>
+                    <p>Belum ada laporan masalah sampah</p>
+                  </div>
+                  <div id="adminLaporanLoading" class="text-center py-5">
+                    <div class="spinner-border text-success" role="status">
+                      <span class="visually-hidden">Loading...</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Admin Users Tab (Superadmin Only) -->
+            <div class="admin-section d-none" id="adminUsers">
+              <div class="card">
+                <div class="card-header-green">
+                  <h5><i class="bi bi-people me-2"></i>Daftar Pengguna</h5>
+                  <button
+                    class="btn btn-sm"
+                    style="
+                      background: rgba(255, 255, 255, 0.2);
+                      color: #fff;
+                      border: 1px solid rgba(255, 255, 255, 0.3);
+                      border-radius: 20px;
+                      font-size: 0.8rem;
+                      font-weight: 600;
+                    "
+                    id="addUserButton"
+                  >
+                    <i class="bi bi-person-plus me-1"></i>Tambah User
+                  </button>
+                </div>
+                <div class="card-body">
+                  <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                      <thead>
+                        <tr>
+                          <th>Nama</th>
+                          <th>Email</th>
+                          <th>Lokasi</th>
+                          <th>Role</th>
+                          <th>Aksi</th>
+                        </tr>
+                      </thead>
+                      <tbody id="adminUsersTableBody"></tbody>
+                    </table>
+                  </div>
+                  <div id="adminUsersEmpty" class="empty-state-wrap d-none">
+                    <span class="empty-state-icon">👤</span>
+                    <p>Belum ada data pengguna</p>
+                  </div>
+                  <div id="adminUsersLoading" class="text-center py-5">
+                    <div class="spinner-border text-success" role="status">
+                      <span class="visually-hidden">Loading...</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- /.tab-content -->
+        </div>
+      </section>
+
+      <!-- ========== JADWAL SAYA (User) ========== -->
+      <section id="jadwal-saya" class="d-none">
+        <div class="page-header">
+          <div class="container">
+            <div class="page-header-inner">
+              <div>
+                <h2><i class="bi bi-calendar-check me-2"></i>Jadwal Saya</h2>
+                <p>Kelola jadwal pengambilan sampah yang sudah Anda buat</p>
+              </div>
+              <button class="btn-hero-primary" id="buatJadwalSayaButton">
+                <i class="bi bi-plus-lg"></i>Buat Jadwal Baru
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="container section-content">
+          <div class="card">
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                  <thead>
+                    <tr>
+                      <th>Tanggal</th>
+                      <th>Waktu</th>
+                      <th>Lokasi</th>
+                      <th>Status</th>
+                      <th>Keterangan</th>
+                    </tr>
+                  </thead>
+                  <tbody id="userJadwalTableBody"></tbody>
+                </table>
+              </div>
+              <div id="userJadwalEmpty" class="empty-state-wrap d-none">
+                <span class="empty-state-icon">🗑️</span>
+                <p>Anda belum memiliki jadwal pengambilan sampah</p>
+              </div>
+              <div id="userJadwalLoading" class="text-center py-5">
+                <div class="spinner-border text-success" role="status">
+                  <span class="visually-hidden">Loading...</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== LAPORAN SAYA (User) ========== -->
+      <section id="laporan-saya" class="d-none">
+        <div class="page-header">
+          <div class="container">
+            <div class="page-header-inner">
+              <div>
+                <h2><i class="bi bi-journal-text me-2"></i>Laporan Saya</h2>
+                <p>Laporan masalah sampah yang telah Anda kirimkan</p>
+              </div>
+              <button class="btn-hero-primary" id="buatLaporanSayaButton">
+                <i class="bi bi-plus-lg"></i>Buat Laporan Baru
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="container section-content">
+          <div class="row g-4" id="userLaporanContainer"></div>
+          <div id="userLaporanEmpty" class="empty-state-wrap d-none">
+            <span class="empty-state-icon">📋</span>
+            <p>Anda belum memiliki laporan masalah sampah</p>
+          </div>
+          <div id="userLaporanLoading" class="text-center py-5">
+            <div class="spinner-border text-success" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== PROFIL (User) ========== -->
+      <section id="profile" class="d-none">
+        <div class="page-header">
+          <div class="container">
+            <h2><i class="bi bi-person-circle me-2"></i>Profil Saya</h2>
+            <p>Informasi akun dan keamanan Anda</p>
+          </div>
+        </div>
+        <div class="container section-content">
+          <div class="row g-4">
+            <!-- Kartu info profil -->
+            <div class="col-lg-4">
+              <div class="card h-100">
+                <div class="card-body text-center py-5">
+                  <div
+                    style="
+                      width: 80px;
+                      height: 80px;
+                      background: var(--green-pale);
+                      border-radius: 50%;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      margin: 0 auto 16px;
+                      font-size: 2.2rem;
+                    "
+                  >
+                    👤
+                  </div>
+                  <h5 class="fw-bold mb-1" id="profileName">—</h5>
+                  <p
+                    class="text-muted mb-1"
+                    id="profileEmail"
+                    style="font-size: 0.875rem"
+                  >
+                    —
+                  </p>
+                  <span class="badge badge-user mt-1" id="profileRole">—</span>
+                  <hr style="border-color: var(--border)" />
+                  <div class="text-start" style="font-size: 0.85rem">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                      <i
+                        class="bi bi-geo-alt-fill"
+                        style="color: var(--green-mid)"
+                      ></i>
+                      <span id="profileLocation" class="text-muted">—</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                      <i
+                        class="bi bi-clock-history"
+                        style="color: var(--green-mid)"
+                      ></i>
+                      <span id="profileLastLogin" class="text-muted">—</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Kartu ubah password -->
+            <div class="col-lg-8">
+              <div class="card mb-4">
+                <div class="card-header-green">
+                  <h5><i class="bi bi-key-fill me-2"></i>Ubah Password</h5>
+                </div>
+                <div class="card-body">
+                  <form id="profileForm">
+                    <div class="mb-3">
+                      <label class="form-label">Password Lama</label>
+                      <div class="input-group">
+                        <span class="input-group-text"
+                          ><i class="bi bi-lock-fill"></i
+                        ></span>
+                        <input
+                          type="password"
+                          class="form-control"
+                          id="profileOldPassword"
+                          placeholder="Masukkan password saat ini"
+                        />
+                      </div>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label">Password Baru</label>
+                      <div class="input-group">
+                        <span class="input-group-text"
+                          ><i class="bi bi-shield-lock-fill"></i
+                        ></span>
+                        <input
+                          type="password"
+                          class="form-control"
+                          id="profileNewPassword"
+                          placeholder="Min. 8 karakter, huruf besar, angka, simbol"
+                        />
+                      </div>
+                      <div class="form-text">
+                        Password baru harus berbeda dari password lama.
+                      </div>
+                    </div>
+                    <div
+                      class="alert alert-danger d-none"
+                      id="profileAlert"
+                    ></div>
+                    <button type="submit" class="btn btn-success">
+                      <i class="bi bi-check-lg me-1"></i>Simpan Password Baru
+                    </button>
+                  </form>
+                </div>
+              </div>
+
+              <!-- Kartu aktivitas terakhir -->
+              <div class="card">
+                <div class="card-header-green">
+                  <h5><i class="bi bi-activity me-2"></i>Aktivitas Akun</h5>
+                </div>
+                <div class="card-body">
+                  <div class="row g-3">
+                    <div class="col-sm-6">
+                      <div
+                        style="
+                          background: var(--green-pale);
+                          border-radius: var(--radius-sm);
+                          padding: 16px;
+                        "
+                      >
+                        <div
+                          style="
+                            font-size: 0.75rem;
+                            font-weight: 700;
+                            color: var(--text-muted);
+                            text-transform: uppercase;
+                            margin-bottom: 4px;
+                          "
+                        >
+                          Login Terakhir
+                        </div>
+                        <div
+                          id="profileLastLoginCard"
+                          style="font-weight: 600; color: var(--green-dark)"
+                        >
+                          —
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-sm-6">
+                      <div
+                        style="
+                          background: var(--green-pale);
+                          border-radius: var(--radius-sm);
+                          padding: 16px;
+                        "
+                      >
+                        <div
+                          style="
+                            font-size: 0.75rem;
+                            font-weight: 700;
+                            color: var(--text-muted);
+                            text-transform: uppercase;
+                            margin-bottom: 4px;
+                          "
+                        >
+                          Role Akun
+                        </div>
+                        <div
+                          id="profileRoleCard"
+                          style="font-weight: 600; color: var(--green-dark)"
+                        >
+                          —
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="mt-3">
+                    <p
+                      style="
+                        font-size: 0.85rem;
+                        color: var(--text-muted);
+                        margin: 0;
+                      "
+                    >
+                      <i
+                        class="bi bi-shield-check me-1"
+                        style="color: var(--green-mid)"
+                      ></i>
+                      Akun Anda dilindungi dengan enkripsi AES-256 dan JWT
+                      authentication. Aktifkan
+                      <a
+                        href="#"
+                        onclick="window.location.hash = '#home'"
+                        style="color: var(--green-mid)"
+                        >2FA</a
+                      >
+                      untuk keamanan ekstra.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Hidden alert elements used by app.js for admin sections -->
+      <div
+        id="adminJadwalAlert"
+        class="alert alert-danger d-none"
+        style="display: none !important"
+      ></div>
+      <div
+        id="adminLaporanAlert"
+        class="alert alert-danger d-none"
+        style="display: none !important"
+      ></div>
+    </div>
+    <!-- /#mainContent -->
+
+    <!-- ============================================================
+       MODAL: Tambah User (Superadmin)
+       ============================================================ -->
+    <div class="modal fade" id="addUserModal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">
+              <i class="bi bi-person-plus me-2"></i>Tambah User Baru
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="addUserForm">
+              <div class="mb-3">
+                <label class="form-label">Nama Lengkap</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="userName"
+                  placeholder="Nama lengkap"
+                  required
+                />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input
+                  type="email"
+                  class="form-control"
+                  id="userEmail"
+                  placeholder="email@contoh.com"
+                  required
+                />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input
+                  type="password"
+                  class="form-control"
+                  id="userPassword"
+                  placeholder="Min. 8 karakter"
+                  required
+                />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Lokasi</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="userLocation"
+                  placeholder="Lokasi / Kelurahan"
+                  required
+                />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Role</label>
+                <select class="form-select" id="userRole" required>
+                  <option value="user">User</option>
+                  <option value="admin">Admin</option>
+                  <option value="superadmin">Super Admin</option>
+                </select>
+              </div>
+              <div class="alert alert-danger d-none" id="addUserAlert"></div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              data-bs-dismiss="modal"
+            >
+              Batal
+            </button>
+            <button type="submit" form="addUserForm" class="btn btn-success">
+              <i class="bi bi-person-check me-1"></i>Simpan
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+       MODAL: Edit User (Superadmin)
+       ============================================================ -->
+    <div class="modal fade" id="editUserModal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">
+              <i class="bi bi-pencil me-2"></i>Edit User
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="editUserForm">
+              <input type="hidden" id="editUserId" />
+              <div class="mb-3">
+                <label class="form-label">Nama Lengkap</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="editUserName"
+                  required
+                />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input
+                  type="email"
+                  class="form-control"
+                  id="editUserEmail"
+                  required
+                />
+              </div>
+              <div class="mb-3">
+                <label class="form-label"
+                  >Password Baru
+                  <span
+                    style="
+                      font-weight: 400;
+                      text-transform: none;
+                      font-size: 0.8rem;
+                    "
+                    >(kosongkan jika tidak diubah)</span
+                  ></label
+                >
+                <input
+                  type="password"
+                  class="form-control"
+                  id="editUserPassword"
+                  placeholder="Kosongkan jika tidak diubah"
+                />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Lokasi</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="editUserLocation"
+                  required
+                />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Role</label>
+                <select class="form-select" id="editUserRole" required>
+                  <option value="user">User</option>
+                  <option value="admin">Admin</option>
+                  <option value="superadmin">Super Admin</option>
+                </select>
+              </div>
+              <div class="alert alert-danger d-none" id="editUserAlert"></div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              data-bs-dismiss="modal"
+            >
+              Batal
+            </button>
+            <button type="submit" form="editUserForm" class="btn btn-success">
+              <i class="bi bi-check-lg me-1"></i>Simpan Perubahan
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+       MODAL: Update Status Jadwal
+       ============================================================ -->
+    <div class="modal fade" id="updateJadwalModal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">
+              <i class="bi bi-pencil-square me-2"></i>Update Status Jadwal
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="updateJadwalForm">
+              <input type="hidden" id="updateJadwalId" />
+              <div class="mb-3">
+                <label for="updateJadwalStatus" class="form-label"
+                  >Status</label
+                >
+                <select class="form-select" id="updateJadwalStatus" required>
+                  <option value="Terjadwal">⏳ Terjadwal</option>
+                  <option value="Selesai">✅ Selesai</option>
+                  <option value="Dibatalkan">❌ Dibatalkan</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label for="updateJadwalKeterangan" class="form-label"
+                  >Keterangan</label
+                >
+                <textarea
+                  class="form-control"
+                  id="updateJadwalKeterangan"
+                  rows="3"
+                  placeholder="Tambahkan catatan…"
+                ></textarea>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              data-bs-dismiss="modal"
+            >
+              Batal
+            </button>
+            <button type="button" class="btn btn-success" id="saveUpdateJadwal">
+              <i class="bi bi-check-lg me-1"></i>Simpan
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+       MODAL: Update Status Laporan
+       ============================================================ -->
+    <div class="modal fade" id="updateLaporanModal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">
+              <i class="bi bi-pencil-square me-2"></i>Update Status Laporan
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="updateLaporanForm">
+              <input type="hidden" id="updateLaporanId" />
+              <div class="mb-3">
+                <label for="updateLaporanStatus" class="form-label"
+                  >Status</label
+                >
+                <select class="form-select" id="updateLaporanStatus" required>
+                  <option value="pending">⏳ Pending</option>
+                  <option value="process">🔄 Dalam Proses</option>
+                  <option value="resolved">✅ Resolved</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label for="updateLaporanKeterangan" class="form-label"
+                  >Keterangan</label
+                >
+                <textarea
+                  class="form-control"
+                  id="updateLaporanKeterangan"
+                  rows="3"
+                  placeholder="Tambahkan catatan penanganan…"
+                ></textarea>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              data-bs-dismiss="modal"
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              class="btn btn-success"
+              id="saveUpdateLaporan"
+            >
+              <i class="bi bi-check-lg me-1"></i>Simpan
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+       MODAL: Detail Laporan
+       ============================================================ -->
+    <div class="modal fade" id="detailLaporanModal" tabindex="-1">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="detailLaporanTitle">
+              <i class="bi bi-file-text me-2"></i>Detail Laporan
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div
+                  style="
+                    background: var(--green-pale);
+                    border-radius: var(--radius-sm);
+                    padding: 16px;
+                  "
+                >
+                  <div class="mb-2">
+                    <span
+                      style="
+                        font-size: 0.75rem;
+                        font-weight: 700;
+                        color: var(--text-muted);
+                        text-transform: uppercase;
+                      "
+                      >Tanggal</span
+                    ><br /><span
+                      style="font-weight: 600"
+                      id="detailLaporanTanggal"
+                    ></span>
+                  </div>
+                  <div class="mb-2">
+                    <span
+                      style="
+                        font-size: 0.75rem;
+                        font-weight: 700;
+                        color: var(--text-muted);
+                        text-transform: uppercase;
+                      "
+                      >Lokasi</span
+                    ><br /><span
+                      style="font-weight: 600"
+                      id="detailLaporanLokasi"
+                    ></span>
+                  </div>
+                  <div class="mb-2">
+                    <span
+                      style="
+                        font-size: 0.75rem;
+                        font-weight: 700;
+                        color: var(--text-muted);
+                        text-transform: uppercase;
+                      "
+                      >Status</span
+                    ><br /><span id="detailLaporanStatus"></span>
+                  </div>
+                  <div>
+                    <span
+                      style="
+                        font-size: 0.75rem;
+                        font-weight: 700;
+                        color: var(--text-muted);
+                        text-transform: uppercase;
+                      "
+                      >Pelapor</span
+                    ><br /><span
+                      style="font-weight: 600"
+                      id="detailLaporanUser"
+                    ></span>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div
+                  id="detailLaporanGambarContainer"
+                  style="
+                    border-radius: var(--radius-sm);
+                    overflow: hidden;
+                    height: 160px;
+                    background: var(--green-pale);
+                  "
+                >
+                  <img
+                    id="detailLaporanGambar"
+                    style="width: 100%; height: 100%; object-fit: cover"
+                    src=""
+                    alt="Foto Laporan"
+                  />
+                </div>
+              </div>
+              <div class="col-12">
+                <span
+                  style="
+                    font-size: 0.75rem;
+                    font-weight: 700;
+                    color: var(--text-muted);
+                    text-transform: uppercase;
+                  "
+                  >Deskripsi</span
+                >
+                <p
+                  id="detailLaporanDeskripsi"
+                  style="
+                    margin-top: 6px;
+                    line-height: 1.7;
+                    color: var(--text-mid);
+                  "
+                ></p>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              data-bs-dismiss="modal"
+            >
+              Tutup
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+       FOOTER
+       ============================================================ -->
+    <footer class="py-5 mt-5">
+      <div class="container">
+        <div class="row g-4">
+          <div class="col-lg-4 col-md-6">
+            <div class="footer-brand-icon">♻️</div>
+            <h5>Sampah Masyarakat</h5>
+            <p>
+              Platform manajemen pengambilan sampah berbasis lokasi. Bersama
+              kita jaga kebersihan lingkungan untuk generasi mendatang.
+            </p>
+          </div>
+          <div class="col-lg-2 col-md-6">
+            <h5>Navigasi</h5>
+            <ul class="list-unstyled mb-0">
+              <li>
+                <a href="#jadwal"><i class="bi bi-calendar3"></i>Jadwal</a>
+              </li>
+              <li>
+                <a href="#laporan"><i class="bi bi-flag"></i>Laporan</a>
+              </li>
+              <li>
+                <a href="#login"
+                  ><i class="bi bi-box-arrow-in-right"></i>Masuk</a
+                >
+              </li>
+            </ul>
+          </div>
+          <div class="col-lg-3 col-md-6">
+            <h5>Kontak</h5>
+            <ul class="list-unstyled mb-0">
+              <li>
+                <a href="mailto:info@sampahmasyarakat.id"
+                  ><i class="bi bi-envelope-fill"></i
+                  >info@sampahmasyarakat.id</a
+                >
+              </li>
+              <li>
+                <a href="tel:+6281234567890"
+                  ><i class="bi bi-telephone-fill"></i>+62 812 3456 7890</a
+                >
+              </li>
+              <li>
+                <a href="#"
+                  ><i class="bi bi-geo-alt-fill"></i>Jl. Sampah No. 123,
+                  Bandung</a
+                >
+              </li>
+            </ul>
+          </div>
+          <div class="col-lg-3 col-md-6">
+            <h5>Tentang Kami</h5>
+            <p>
+              Sampah Masyarakat hadir untuk memudahkan pengelolaan sampah
+              berbasis komunitas. Bersih dimulai dari aksi nyata kita semua.
+            </p>
+            <div style="display: flex; gap: 10px; margin-top: 12px">
+              <a
+                href="#"
+                style="
+                  width: 36px;
+                  height: 36px;
+                  background: rgba(255, 255, 255, 0.1);
+                  border-radius: 50%;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  font-size: 1rem;
+                  color: rgba(255, 255, 255, 0.8);
+                  margin: 0;
+                  padding: 0;
+                "
+                title="Instagram"
+                ><i class="bi bi-instagram"></i
+              ></a>
+              <a
+                href="#"
+                style="
+                  width: 36px;
+                  height: 36px;
+                  background: rgba(255, 255, 255, 0.1);
+                  border-radius: 50%;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  font-size: 1rem;
+                  color: rgba(255, 255, 255, 0.8);
+                  margin: 0;
+                  padding: 0;
+                "
+                title="Twitter"
+                ><i class="bi bi-twitter-x"></i
+              ></a>
+              <a
+                href="#"
+                style="
+                  width: 36px;
+                  height: 36px;
+                  background: rgba(255, 255, 255, 0.1);
+                  border-radius: 50%;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  font-size: 1rem;
+                  color: rgba(255, 255, 255, 0.8);
+                  margin: 0;
+                  padding: 0;
+                "
+                title="YouTube"
+                ><i class="bi bi-youtube"></i
+              ></a>
+            </div>
+          </div>
+        </div>
+        <hr />
+        <div class="copy">
+          &copy; 2025 Sampah Masyarakat. All rights reserved. — Dibuat dengan 💚
+          untuk lingkungan
+        </div>
+      </div>
+    </footer>
+
+    <!-- Toast Container -->
+    <div class="toast-container"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- App JS -->
+    <script src="js/utils.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
