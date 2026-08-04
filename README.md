@@ -1,4 +1,4 @@
-# SampahKita v2.0
+# SampahKita
 
 Aplikasi manajemen sampah berbasis lokasi dengan sistem keamanan berlapis (**Defense-in-Depth**).
 
@@ -40,36 +40,6 @@ Berlapis dari network layer hingga application layer:
 - **State Management:** Redis (opsional, untuk production)
 - **CI/CD:** GitHub Actions (npm audit, Gitleaks, Trivy)
 
-## Struktur Proyek
-
-```
-sampahkita/
-├── config/            # Konfigurasi database
-├── logs/              # Log aplikasi & keamanan
-├── middleware/         # Stack keamanan
-│   ├── auth.js        # JWT authentication
-│   ├── csrf.js        # CSRF double submit cookie
-│   ├── ids.js         # Intrusion Detection System
-│   ├── aiDetector.js  # AI anomaly detector (statistical)
-│   ├── waf.js         # Web Application Firewall
-│   ├── rateLimiter.js # Rate limiting
-│   ├── sanitize.js    # Input sanitization
-│   └── upload.js      # File upload validation
-├── models/            # Sequelize models
-├── nginx/             # Nginx config + SSL certificates
-├── public/            # Frontend (HTML, CSS, JS)
-├── routes/            # API routes (auth, users, jadwal, laporan, security)
-├── scripts/           # Utilitas (vuln-scanner, add-admin)
-├── suricata/          # Suricata IDS rules
-├── uploads/           # File uploads
-├── utils/             # Encryption, mailer, logger
-├── wazuh/             # Wazuh SIEM rules
-├── .github/workflows/ # CI/CD security pipeline
-├── docker-compose.yml # Orkestrasi container
-├── Dockerfile         # Container image
-└── server.js          # Entry point aplikasi
-```
-
 ## Instalasi & Menjalankan
 
 ### Prasyarat
@@ -87,9 +57,6 @@ cd sampahkita
 
 # Install dependensi
 npm install
-
-# Salin .env dan sesuaikan konfigurasi database
-# .env sudah tersedia; sesuaikan DB_USER, DB_PASSWORD, DB_HOST
 
 # Jalankan dengan nodemon (hot reload)
 npm run dev
